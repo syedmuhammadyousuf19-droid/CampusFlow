@@ -271,40 +271,151 @@ def trace(name, args, ops, seed=0):
     return capture(lambda: execute(name, args, ops, seed))
 
 
-def show():
-    name = st.selectbox("Choose an implementation", list(DEMOS))
-    fn, args, cost, allowed = DEMOS[name]
-    st.info(cost)
-    st.caption(
-        "Edit JSON arguments in parameter order. Operations run from top to bottom. Use one entry per operation, repeating as needed."
-    )
-    if st.button("Reset demonstration"):
-        st.session_state.pop("input_" + name, None)
-        st.session_state.pop("ops_" + name, None)
-    raw = st.text_area(
-        "Arguments", json.dumps(args), key="input_" + name, max_chars=600
-    )
-    script = "[]"
-    if allowed:
-        st.write("Operation examples", allowed)
-        example = list(allowed.items())[:1]
-        script = st.text_area(
-            "Operations", json.dumps(example), key="ops_" + name, max_chars=1200
+def field(label, example, key):
+    if isinstance(example, bool):
+        return st.checkbox(label, value=example, key=key)
+    if isinstance(example, int):
+        return st.number_input(label, value=example, step=1, key=key)
+    if isinstance(example, list) and all(type(x) == int for x in example):
+        text = st.text_input(
+            label + " · separate numbers with spaces",
+            " ".join(map(str, example)),
+            key=key,
+            max_chars=350,
         )
+        return [int(x) for x in text.replace(",", " ").split()]
+    if isinstance(example, str):
+        return st.text_input(label, example, key=key, max_chars=200)
+    return json.loads(
+        st.text_area(label + " · JSON", json.dumps(example), key=key, max_chars=500)
+    )
+
+
+def guided(name, fn, examples, allowed, prefix):
+    labels = {
+        "a": "Numbers",
+        "values": "Values",
+        "x": "Value to find",
+        "k": "Key or position",
+        "n": "Number",
+        "s": "Text",
+        "p": "Pattern",
+        "maximum": "Use a max heap",
+        "probe": "Use linear probing",
+        "ordered": "Keep entries sorted",
+    }
+    args = []
+    for i, (param, example) in enumerate(
+        zip(inspect.signature(fn).parameters, examples)
+    ):
+        if fn in (tr.Search, s.run) and param in ("kind", "method"):
+            args.append(example)
+        else:
+            args.append(
+                field(
+                    labels.get(param, param.replace("_", " ").title()),
+                    example,
+                    prefix + param,
+                )
+            )
+    if not allowed:
+        return args, []
+    key = prefix + "history"
+    ops = st.session_state.setdefault(key, [])
+    st.caption(
+        "Choose an operation, enter its values and apply it. Each operation builds on the last."
+    )
+    op = st.selectbox(
+        "Operation",
+        list(allowed),
+        format_func=lambda x: {
+            "find": "Search",
+            "pop": "Remove (pop)",
+            "change": "Update priority",
+        }.get(x, x.title()),
+        key=prefix + "op",
+    )
+    fields = {
+        "insert": ["Position", "Value"] if len(allowed[op]) == 2 else ["Value"],
+        "change": ["Heap position", "New priority"],
+        "set": ["Position", "Value"],
+        "enqueue": ["Value", "Add at front"],
+        "dequeue": ["Remove from back"],
+        "put": ["Key", "Value"],
+        "pop": ["Remove from back" if fn == q.Positions else "Position"],
+    }
+    params = [
+        field(
+            fields.get(op, [])[i]
+            if i < len(fields.get(op, []))
+            else ("Value" if i == 0 else "Second value"),
+            v,
+            prefix + ":" + op + str(i),
+        )
+        for i, v in enumerate(allowed[op])
+    ]
+    with st.container(horizontal=True):
+        if st.button(
+            "Search" if op == "find" else op.title(),
+            type="primary",
+            key=prefix + "apply",
+        ):
+            if len(ops) >= 40:
+                st.warning("Reset to start a new set of operations.")
+            else:
+                execute(name, args, ops + [(op, params)])
+                ops.append((op, params))
+        if st.button("Undo step", disabled=not ops, key=prefix + "undo"):
+            ops.pop()
+    return args, ops
+
+
+def show():
+    name = st.selectbox(
+        "Choose an implementation",
+        list(DEMOS),
+        index=list(DEMOS).index("Dynamic array"),
+    )
+    fn, examples, cost, allowed = DEMOS[name]
+    st.caption("Complexity · " + cost)
+    if st.button("Reset demonstration", icon=":material/refresh:"):
+        st.session_state.demo_id = st.session_state.get("demo_id", 0) + 1
+    prefix = f"demo:{name}:{st.session_state.get('demo_id', 0)}:"
+    advanced = st.toggle("Advanced JSON input", key=prefix + "advanced")
     with st.expander("Python source"):
         st.code(inspect.getsource(fn), language="python")
     try:
-        args, ops = json.loads(raw), json.loads(script)
+        if advanced:
+            args = json.loads(
+                st.text_area(
+                    "Arguments",
+                    json.dumps(examples),
+                    key=prefix + "args",
+                    max_chars=600,
+                )
+            )
+            ops = []
+            if allowed:
+                st.write("Operation examples", allowed)
+                ops = json.loads(
+                    st.text_area(
+                        "Operations",
+                        json.dumps(list(allowed.items())[:1]),
+                        key=prefix + "ops",
+                        max_chars=1200,
+                    )
+                )
+        else:
+            args, ops = guided(name, fn, examples, allowed, prefix)
         if not isinstance(args, list) or not isinstance(ops, list):
             raise ValueError("Use JSON arrays")
-        from random import SystemRandom
-
-        seed = SystemRandom().randrange(2**32)
+        seed = st.session_state.get("demo_id", 0)
         start = perf_counter_ns()
         obj, result, steps = execute(name, args, ops, seed)
         elapsed = perf_counter_ns() - start
         st.caption(f"Untraced run including snapshots · {elapsed:,} ns")
-        st.write("Result", result)
+        with st.expander("Result details", expanded=not allowed):
+            st.write(result)
         if steps:
             st.dataframe(
                 [dict(operation=o, returned=str(v), state=snap) for o, v, snap in steps]
@@ -350,12 +461,28 @@ def show():
             st.write("Load", obj.load, [bucket.a for bucket in obj.a])
         rows = trace(name, args, ops, seed)
         if rows:
+            st.subheader("Step through the code")
+            key = prefix + "event"
+            signature = repr((args, ops))
+            if st.session_state.get(prefix + "last") != signature:
+                st.session_state[prefix + "last"] = signature
+                st.session_state[key] = 1
+            with st.container(horizontal=True):
+                if st.button(
+                    "Previous step", disabled=st.session_state.get(key, 1) <= 1
+                ):
+                    st.session_state[key] -= 1
+                if st.button(
+                    "Next step", disabled=st.session_state.get(key, 1) >= len(rows)
+                ):
+                    st.session_state[key] += 1
             i = st.slider(
-                "Execution event · replay capped at 350", 1, max(2, len(rows)), 1
+                "Execution event · first 350 events", 1, max(2, len(rows)), key=key
             )
             row = rows[min(i, len(rows)) - 1]
             st.code(row["stack"] + "\n" + row["source"] + "\n" + row["variables"])
-            st.dataframe(rows)
+            with st.expander("All trace events"):
+                st.dataframe(rows)
     except (
         ValueError,
         TypeError,
@@ -365,4 +492,4 @@ def show():
         SyntaxError,
         AttributeError,
     ) as e:
-        st.error(str(e))
+        st.error(str(e) or "Check the selected position and input values.")

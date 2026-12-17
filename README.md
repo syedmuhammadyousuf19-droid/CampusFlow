@@ -22,15 +22,21 @@ streamlit run app.py
 
 In Windows PowerShell, create the environment with `py -3.11 -m venv .venv` and activate it with `.\.venv\Scripts\Activate.ps1`. Open the local address printed by Streamlit. Use the Streamlit settings menu to switch themes. No keys or paid services are required.
 
+## Finding your way around
+
+Use the four sidebar groups or jump straight to Students, Courses or Campus routes from the dashboard. On a phone, open the sidebar with the chevron at the upper left. Adding a student or course clears the fields and flags the new row. Duplicate IDs keep the form open for correction. Open the edit panel to change or delete an entry. Undo and Redo are below the navigation links.
+
+The campus diagram fits its container and stays fixed on tap. Choose From and To to change the highlighted walk. Path closures lets you block a road. Reset map restores the default endpoints, all paths and shortest-route mode. The green route uses the fictional walking times shown on the paths.
+
 ## Demonstration route
 
-1. Open **Student Management**. Add an ID and name, register the student for a course, then undo and redo. Use **Student Service Desk** to compare FIFO and urgent dispatch.
-2. Enter scores under **Result and Merit Management**. Choose a sort, request the kth rank and inspect **Scholarship Management**. Both use the mean of available marks. Missing scores are excluded and earlier records win ties. These are illustrative rules.
-3. Open **Tree comparison**. Enter `30 20 10` and choose AVL to see a right rotation. Keys on this page are strings. Use equal-width numbers or the visualizer for numeric ordering. Compare all six implementations on the same input.
-4. Search for `spring` in **University Document Search Engine**. Compare three matching rules, autocomplete and a Huffman round trip.
-5. Close a path under **Campus Route Planner** and compare Dijkstra with two network plans. Create a dependency cycle under **Course Prerequisite Planner**.
-6. In **Data Structure Visualizer**, select Dynamic array, keep arguments `[[2,3,7]]` and enter `[["append",[8]],["insert",[1,4]],["pop",[0]]` as operations. Inspect the buffer and line events. Reset restores the example. Randomized algorithms replay with the same seed within a single run.
-7. Use **Algorithm Performance Analyzer** for measured trials. Compare **Memory Management Explorer** with the theoretical costs in **Textbook Coverage**.
+1. Open **Students**. Add an ID and name, register the student for a course, then undo and redo. Use **Service desk** to compare FIFO and urgent dispatch.
+2. Enter scores under **Results & merit**. Choose a sort, request the kth rank and inspect **Scholarships**. Both use the mean of available marks. Missing scores are excluded and earlier records win ties. These are illustrative rules.
+3. Open **Compare trees**. Enter `30 20 10` and choose AVL to see a right rotation. Keys on this page are strings. Use equal-width numbers or the visualizer for numeric ordering. Compare all six implementations on the same input.
+4. Search for `spring` in **Documents**. Compare three matching rules, autocomplete and a Huffman round trip.
+5. Close a path under **Campus routes** and compare Dijkstra with two network plans. Create a dependency cycle under **Prerequisites**.
+6. In **Visualizer**, select Dynamic array. Choose Append, enter a number and press Append. Use Next step to follow the code. To replay multiple commands, enable Advanced JSON input, keep arguments `[[2,3,7]]` and enter `[["append",[8]],["insert",[1,4]],["pop",[0]]` as operations. Inspect the buffer and line events. Reset restores the example. Randomized algorithms replay with the same seed within a single run.
+7. Use **Performance** for measured trials. Compare **Memory** with the theoretical costs in **Textbook guide**.
 
 ## Architecture
 
@@ -65,7 +71,7 @@ This teaching application has no authentication, persistent database or multiuse
 
 Run `python -m pytest -q` from the root. See [local test results](documentation/tests.txt). GitHub Actions runs the same suite on pushes and pull requests when enabled. The invariant tests check tree ordering, height, coloring and page occupancy across randomized insert/delete sequences.
 
-[Desktop dashboard](screenshots/dashboard.png) · [Mobile dashboard](screenshots/mobile.png) · [Campus routes](screenshots/routes.png) · [Tree comparison](screenshots/tree.png)
+[Desktop dashboard](screenshots/dashboard.png) · [Mobile dashboard](screenshots/mobile.png) · [Campus routes](screenshots/routes.png) · [Mobile routes](screenshots/mobile-routes.png) · [Compare trees](screenshots/tree.png)
 
 ## Academic reference
 

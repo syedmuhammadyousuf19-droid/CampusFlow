@@ -1,3 +1,4 @@
+from components.navigation import sidebar, navigate
 from components.records import table
 from data_structures.sequences import Ring
 from modules import explorer
@@ -26,33 +27,26 @@ if "campus" not in state:
     for name in ["Aisha", "Kamran", "Nadia"]:
         state.staff.add(name)
 db = state.campus
-pages = [
-    "Dashboard",
-    "Student Management",
-    "Course Management",
-    "Registration History",
-    "Student Service Desk",
-    "Algorithm Performance Analyzer",
-]
-pages += ["Scholarship Management", "Tree comparison"]
-pages += ["Result and Merit Management", "University Document Search Engine"]
-pages += [
-    "Campus Route Planner",
-    "Course Prerequisite Planner",
-    "Memory Management Explorer",
-]
-pages += ["Data Structure Visualizer", "Textbook Coverage"]
+
+
+def changed(message, highlight=None):
+    state.notice = message
+    state.highlight = highlight
+    state.revision = state.get("revision", 0) + 1
+    state.pop("confirm", None)
+    st.rerun()
+
+
 with st.sidebar:
-    st.title("◈ CampusFlow")
-    st.caption("SMIU   /   SOFTWARE ENGINEERING")
-    page = st.radio("Workspace", pages, label_visibility="collapsed")
+    page, (group, title) = sidebar()
+    st.divider()
     a, b = st.columns(2)
     if a.button("↶ Undo", disabled=not db.undo):
         db.restore()
-        st.rerun()
+        changed("Last change undone.")
     if b.button("↷ Redo", disabled=not db.redo):
         db.restore(True)
-        st.rerun()
+        changed("Change reapplied.")
     st.download_button("Export JSON", json.dumps(db.snapshot()), "campus.json")
     with st.expander("Import session"):
         file = st.file_uploader("Campus JSON", type="json")
@@ -61,7 +55,7 @@ with st.sidebar:
         elif file and st.button("Replace records"):
             try:
                 db.save(json.loads(file.getvalue()))
-                st.rerun()
+                changed("Campus records imported.")
             except (ValueError, RecursionError) as e:
                 st.error(str(e))
     st.caption("Fictional data · Session only\n\nTheme in ⋮ → Settings")
@@ -69,24 +63,64 @@ with st.sidebar:
 d = db.snapshot()
 ids = [s.code for s in db.students]
 codes = [c.code for c in db.courses]
-st.caption("ACADEMIC OPERATIONS    /    SEMESTER 03")
-st.title(page)
+revision = state.get("revision", 0)
+st.caption("SMIU   /   " + group.upper() + "   /   SEMESTER 03")
+st.title(title)
+highlight = state.pop("highlight", None)
+if "notice" in state:
+    message = state.pop("notice")
+    st.success(message, icon="✅")
+    st.toast(message, icon="✅")
 
 
-def save():
+def save(message, highlight=None):
     try:
         db.save(d)
-        st.rerun()
     except ValueError as e:
         st.error(str(e))
+        return
+    changed(message, highlight)
 
 
-if page == pages[0]:
-    for col, k in zip(st.columns(4), ["students", "courses", "history", "tickets"]):
-        col.metric(
-            dict(history="Registrations", tickets="Open requests").get(k, k.title()),
-            len(d[k]),
-        )
+def confirm(action, label, warning):
+    if state.get("confirm") != action:
+        if st.button(label, icon=":material/delete_outline:"):
+            state.confirm = action
+            st.rerun()
+        return False
+    st.warning(warning)
+    with st.container(horizontal=True):
+        if st.button("Cancel"):
+            state.pop("confirm")
+            st.rerun()
+        return st.button("Confirm " + label.lower(), type="primary")
+
+
+if page == 0:
+    metrics = [
+        ("Students", "students", "#6563ed"),
+        ("Courses", "courses", "#0ba996"),
+        ("Registrations", "history", "#4388ec"),
+        ("Open requests", "tickets", "#ef9744"),
+    ]
+    cards = "".join(
+        f'<div class="stat" style="--dot:{color};--tint:{color}19"><span><i></i>{label}</span><b>{len(d[k])}</b></div>'
+        for label, k, color in metrics
+    )
+    st.html('<div class="stats">' + cards + "</div>")
+    with st.container(horizontal=True):
+        for n, label, icon in [
+            (1, "Students", "school"),
+            (2, "Courses", "menu_book"),
+            (10, "Campus routes", "map"),
+        ]:
+            st.button(
+                label,
+                icon=f":material/{icon}:",
+                key=f"open{n}",
+                on_click=navigate,
+                args=(n,),
+            )
     left, right = st.columns([3, 2])
     with left:
         st.subheader("Enrollment by course")
@@ -97,83 +131,131 @@ if page == pages[0]:
                 labels={"x": "Course", "y": "Students"},
                 color_discrete_sequence=["#6864ed"],
             )
-            st.plotly_chart(fig.update_layout(height=320, margin=dict(t=12)))
+            st.plotly_chart(
+                fig.update_layout(
+                    height=300, margin=dict(t=12), bargap=0.45, barcornerradius=8
+                ).update_yaxes(
+                    tickformat="d", dtick=1 if len(db.students) < 12 else None
+                ),
+                config={"staticPlot": True},
+            )
     with right:
         st.subheader("Latest registrations")
         table(d["history"][::-1][:6], ["Student", "Course"])
     st.subheader("Service queue")
     table(d["tickets"], ["Student", "Request", "Priority"])
-elif page in pages[1:3]:
-    student = page == pages[1]
-    k = "students" if student else "courses"
+elif page in (1, 2):
+    student = page == 1
+    noun = "student" if student else "course"
+    k = noun + "s"
     keys = ids if student else codes
-    with st.form(k):
-        code = st.text_input("ID").strip()
-        name = st.text_input("Name").strip()
-        if st.form_submit_button("Add record"):
-            d[k].append([code, name])
-            if student:
-                d["marks"].append([None] * len(codes))
+    with st.form(f"add-{k}-{revision}"):
+        st.subheader("Add a " + noun)
+        left, right = st.columns([1, 2])
+        code = left.text_input(
+            noun.title() + " ID",
+            placeholder="S07" if student else "SE204",
+            max_chars=100,
+        ).strip()
+        name = right.text_input(
+            "Full name" if student else "Course name", max_chars=100
+        ).strip()
+        if st.form_submit_button("Add " + noun, type="primary", icon=":material/add:"):
+            if not code or not name:
+                st.error("Enter both an ID and a name.")
+            elif code in keys:
+                st.error(
+                    f"{noun.title()} ID {code} already exists. Choose another ID or edit the existing record."
+                )
             else:
-                for row in d["marks"]:
-                    row.append(None)
-            save()
-    table(d[k], ["ID", "Name"])
+                d[k].append([code, name])
+                if student:
+                    d["marks"].append([None] * len(codes))
+                else:
+                    for row in d["marks"]:
+                        row.append(None)
+                save(f"{noun.title()} added successfully · {name} ({code})", code)
+    st.subheader(f"All {k} · {len(keys)}")
+    rows = d[k]
+    if highlight in keys:
+        rows = [[r[0], r[1], "🟢 New" if r[0] == highlight else ""] for r in rows[::-1]]
+    table(rows, ["ID", "Name", "Status"])
     if keys:
-        key = st.selectbox("Lookup", keys)
-        index = Hash(probe=student)
-        for pos, item in enumerate(keys):
-            index[item] = pos
-        i = index[key]
-        if st.button("View record"):
-            db.recent.access(key)
-            st.write((db.students if student else db.courses)[i].label())
-        st.caption("Recent · " + " → ".join(list(db.recent)[:6]))
-        new = st.text_input("Update name", d[k][i][1], key="rename:" + k + key)
-        if st.button("Update"):
-            d[k][i][1] = new.strip()
-            save()
-        if st.button("Delete record and related entries"):
-            d[k].pop(i)
-            d["history"] = [r for r in db.history if r[0 if student else 1] != key]
-            if student:
-                d["marks"].pop(i)
-                d["tickets"] = [r for r in db.tickets if r[0] != key]
-            else:
-                for row in d["marks"]:
-                    row.pop(i)
-            save()
-elif page == pages[3]:
+        with st.expander("View, edit or delete a " + noun, expanded="confirm" in state):
+            index = Hash(probe=student)
+            for pos, item in enumerate(keys):
+                index[item] = pos
+            key = st.selectbox(
+                "Choose a " + noun,
+                keys,
+                format_func=lambda x: f"{x} · {d[k][index[x]][1]}",
+                on_change=lambda: state.pop("confirm", None),
+            )
+            i = index[key]
+            if st.button("View record"):
+                db.recent.access(key)
+                st.write((db.students if student else db.courses)[i].label())
+            if list(db.recent):
+                st.caption("Recent · " + " → ".join(list(db.recent)[:6]))
+            new = st.text_input(
+                "Name", d[k][i][1], key=f"rename:{k}:{revision}:{key}", max_chars=100
+            )
+            if st.button("Save changes", type="primary"):
+                if new.strip():
+                    d[k][i][1] = new.strip()
+                    save(f"{noun.title()} {key} updated successfully.")
+                else:
+                    st.error("Name cannot be empty.")
+            if confirm(
+                (k, key),
+                "Delete " + noun,
+                f"Delete {key}, its marks and related registrations"
+                + (" and requests?" if student else "?"),
+            ):
+                d[k].pop(i)
+                d["history"] = [r for r in db.history if r[0 if student else 1] != key]
+                if student:
+                    d["marks"].pop(i)
+                    d["tickets"] = [r for r in db.tickets if r[0] != key]
+                else:
+                    for row in d["marks"]:
+                        row.pop(i)
+                save(f"{noun.title()} {key} deleted. Use Undo to restore it.")
+elif page == 3:
     row = [st.selectbox("Student", ids), st.selectbox("Course", codes)]
-    if st.button("Register", disabled=None in row):
+    if row in d["history"]:
+        st.info("Already registered for this course.")
+        if confirm(tuple(row), "Withdraw", f"Withdraw {row[0]} from {row[1]}?"):
+            d["history"].remove(row)
+            save("Registration withdrawn.")
+    elif st.button("Register", disabled=None in row, type="primary"):
         d["history"].append(row)
-        save()
-    if st.button("Withdraw", disabled=row not in d["history"]):
-        d["history"].remove(row)
-        save()
+        save(f"{row[0]} registered for {row[1]}.")
     table(list(db.history), ["Student", "Course"])
-elif page == pages[4]:
+elif page == 4:
     ticket = [
         st.selectbox("Student", ids),
-        st.text_input("Request"),
-        st.slider("Priority · 1 urgent", 1, 5),
+        st.text_input("Request", key=f"request{revision}", max_chars=100).strip(),
+        st.slider("Priority · 1 is most urgent", 1, 5),
     ]
-    if st.button("Join queue", disabled=not ids):
-        d["tickets"].append(ticket)
-        save()
+    if st.button("Join queue", disabled=not ids, type="primary"):
+        if ticket[1]:
+            d["tickets"].append(ticket)
+            save("Request added to the queue.")
+        else:
+            st.error("Describe the request first.")
     table(list(db.tickets), ["Student", "Issue", "Priority"])
-    if st.button("Serve FIFO", disabled=not db.tickets):
-        queue = Ring(db.tickets)
-        queue.dequeue()
-        d["tickets"] = list(queue)
-        st.toast("Assigned to " + state.staff.rotate())
-        save()
-    if st.button("Serve most urgent", disabled=not db.tickets):
-        queue = Heap((row[2], i) for i, row in enumerate(db.tickets))
-        d["tickets"].pop(queue.pop()[1])
-        st.toast("Assigned to " + state.staff.rotate())
-        save()
-elif page == pages[5]:
+    with st.container(horizontal=True):
+        if st.button("Serve next · FIFO", disabled=not db.tickets):
+            queue = Ring(db.tickets)
+            queue.dequeue()
+            d["tickets"] = list(queue)
+            save("Request assigned to " + state.staff.rotate() + ".")
+        if st.button("Serve most urgent", disabled=not db.tickets):
+            queue = Heap((row[2], i) for i, row in enumerate(db.tickets))
+            d["tickets"].pop(queue.pop()[1])
+            save("Urgent request assigned to " + state.staff.rotate() + ".")
+elif page == 5:
     results.compare()
     n = st.slider("Linear search · input size", 1, 20000, 1000)
     st.dataframe(list(benchmark(n)))
@@ -192,7 +274,7 @@ elif page == pages[5]:
             title="Growth models · theoretical units",
         )
     )
-elif page == pages[6]:
+elif page == 6:
     st.caption(
         "Fictional awards by average of recorded marks. Earlier records break ties."
     )
@@ -205,20 +287,20 @@ elif page == pages[6]:
     for rank in range(min(count, len(h))):
         score, i = h.pop()
         st.write(rank + 1, db.students[-i].label(), round(score, 2))
-elif page == pages[7]:
+elif page == 7:
     trees.show(ids, codes)
-elif page == pages[8]:
+elif page == 8:
     results.merit(db, d, ids, codes, save)
-elif page == pages[9]:
+elif page == 9:
     results.documents()
-elif page == pages[10]:
+elif page == 10:
     planning.routes()
-elif page == pages[11]:
+elif page == 11:
     planning.prerequisites(codes)
-elif page == pages[12]:
+elif page == 12:
     planning.memory(db)
-elif page == pages[13]:
+elif page == 13:
     explorer.show()
-elif page == pages[14]:
+elif page == 14:
     st.markdown(Path("COVERAGE.md").read_text())
     st.markdown(Path("documentation/THEORY.md").read_text())

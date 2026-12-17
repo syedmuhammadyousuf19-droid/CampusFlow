@@ -18,10 +18,16 @@ def merit(db, d, ids, codes, save):
     if ids and codes:
         i = ids.index(st.selectbox("Student", ids))
         j = codes.index(st.selectbox("Course", codes))
-        value = st.number_input("Mark", 0, 100, db.marks[i][j], key=f"mark{i}-{j}")
+        value = st.number_input(
+            "Mark",
+            0,
+            100,
+            db.marks[i][j],
+            key=f"mark{i}-{j}-{st.session_state.get('revision', 0)}",
+        )
         if st.button("Save mark"):
             d["marks"][i][j] = value
-            save()
+            save(f"Marks saved for {ids[i]} in {codes[j]}.")
         st.dataframe(
             [
                 dict(zip(["Student ID"] + codes, [sid] + row))

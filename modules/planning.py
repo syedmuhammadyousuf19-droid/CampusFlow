@@ -3,7 +3,7 @@ import plotly.graph_objects as go
 from algorithms.graphs import Graph
 from algorithms.memory import measure, cache, external
 from data_structures.trees import BTree
-from visualizations.nodes import network, diagram
+from visualizations.nodes import diagram
 
 LOCATIONS = {
     "Gate": (0, 1),
@@ -25,48 +25,102 @@ ROADS = [
 ]
 
 
+def route_map(graph, selected):
+    # Only fixed campus labels and numerical edge weights enter this SVG.
+    positions = {
+        "Gate": (56, 182),
+        "Library": (167, 73),
+        "Engineering": (409, 73),
+        "Cafe": (167, 291),
+        "Garden": (284, 182),
+        "Auditorium": (435, 291),
+    }
+    paths = {frozenset(pair) for pair in selected}
+    parts = [
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 355" width="100%" role="img" aria-label="Campus paths in walking minutes" style="display:block;max-width:740px;margin:auto;font:600 17px sans-serif;text-anchor:middle">',
+        '<rect width="520" height="355" rx="22" fill="#eef3fc"/>',
+        '<path d="M0 90 Q130 125 100 0 H0Z M520 135 Q360 170 520 235Z M0 265 Q100 250 85 355 H0Z" fill="#d4eee5"/>',
+    ]
+    for a, b, w in graph.edges():
+        x, y = positions[a]
+        u, v = positions[b]
+        on = frozenset((a, b)) in paths
+        color = "#00855d" if on else "#a1b3ce"
+        parts.append(
+            f'<path d="M{x} {y} L{u} {v}" stroke="{color}" stroke-width="{8 if on else 4}"/>'
+        )
+        parts.append(
+            f'<g transform="translate({(x + u) / 2} {(y + v) / 2})"><circle r="14" fill="{"#007954" if on else "#fff"}"/><text y="6" fill="{"white" if on else "#344360"}">{w}</text></g>'
+        )
+    for name, (x, y) in positions.items():
+        fill = "#00855d" if any(name in p for p in paths) else "#5056be"
+        offset = -31 if y < 100 else 39
+        parts.append(
+            f'<g transform="translate({x} {y})"><circle r="23" fill="white"/><circle r="20" fill="{fill}"/>'
+        )
+        if name == "Garden":
+            parts.append('<path d="M0 -14 L-11 6 H-2 V13 H2 V6 H11Z" fill="white"/>')
+        else:
+            parts.append(
+                '<path d="M-13 -4 L0 -12 L13 -4Z M-12 8 H12 V11 H-12Z" fill="white"/><path d="M-8 -2V6 M0 -2V6 M8 -2V6" stroke="white" stroke-width="3"/>'
+            )
+        parts.append(
+            f'<text y="{offset}" fill="#172949" stroke="#eef3fc" stroke-width="5" paint-order="stroke">{name}</text></g>'
+        )
+    return "".join(parts) + "</svg>"
+
+
+def reset_routes():
+    for key in ("origin", "destination", "closed", "route_mode"):
+        st.session_state.pop(key, None)
+
+
 def routes():
-    start = st.selectbox("From", LOCATIONS.keys())
-    end = st.selectbox("To", LOCATIONS.keys(), 2)
-    closed = st.multiselect(
-        "Close paths by number", range(len(ROADS)), format_func=lambda i: str(ROADS[i])
-    )
+    left, right = st.columns(2)
+    start = left.selectbox("From", list(LOCATIONS), key="origin")
+    end = right.selectbox("To", list(LOCATIONS), 2, key="destination")
+    with st.container(horizontal=True, vertical_alignment="center"):
+        mode = st.radio(
+            "Plan",
+            ["Shortest route", "Prim", "Kruskal"],
+            horizontal=True,
+            key="route_mode",
+            label_visibility="collapsed",
+        )
+        st.button("Reset map", icon=":material/refresh:", on_click=reset_routes)
+    with st.expander("Path closures"):
+        closed = st.multiselect(
+            "Unavailable paths",
+            range(len(ROADS)),
+            format_func=lambda i: " ↔ ".join(ROADS[i][:2]),
+            key="closed",
+        )
     g = Graph(LOCATIONS, [e for i, e in enumerate(ROADS) if i not in closed])
-    dist, path = g.shortest(start, end)
-    mode = st.radio("Highlight", ["Shortest route", "Prim", "Kruskal"], horizontal=True)
     if mode == "Shortest route":
+        minutes, path = g.shortest(start, end)
         selected = list(zip(path, path[1:]))
-        st.write(f"{dist} min · " + " → ".join(path) if path else "Unreachable")
+        if path:
+            st.success(f"**{minutes} min walk**  ·  " + " → ".join(path))
+        else:
+            st.warning("No route available. Reopen a path or reset the map.")
     else:
         forest = g.forest(mode)
         selected = [(a, b) for a, b, w in forest]
-        st.write(
-            "Minimum network cost (minutes as proxy)",
-            sum(w for a, b, w in forest),
-            forest,
+        st.info(
+            f"{mode} · Minimum network cost of {sum(w for a, b, w in forest)} walking minutes"
         )
         if len(forest) < len(LOCATIONS) - 1:
             st.warning("Disconnected campus · showing a spanning forest")
-    nodes = [(x, y, k, "#635aec") for k, (x, y) in LOCATIONS.items()]
-    fig = network(nodes, [(*LOCATIONS[a], *LOCATIONS[b]) for a, b, w in g.edges()])
-    for a, b, w in g.edges():
-        x, y = LOCATIONS[a]
-        u, v = LOCATIONS[b]
-        fig.add_annotation(
-            x=(x + u) / 2,
-            y=(y + v) / 2,
-            text=str(w),
-            showarrow=False,
-            bgcolor="#222955",
-            font_color="white",
-        )
-        if (a, b) in selected or (b, a) in selected:
-            fig.add_scatter(
-                x=[x, u], y=[y, v], mode="lines", line=dict(color="#12bcab", width=5)
-            )
-    st.plotly_chart(fig)
-    st.write("BFS", list(g.bfs(start)), "DFS", list(g.dfs(start)))
-    with st.expander("Representations"):
+    with st.container(horizontal_alignment="center"):
+        st.image(route_map(g, selected), width=740)
+    st.caption(
+        "Green shows the selected paths. Numbers are walking times in minutes. Map is schematic."
+    )
+    with st.expander("Explore the graph algorithms"):
+        st.write("BFS", " → ".join(g.bfs(start)))
+        st.write("DFS", " → ".join(g.dfs(start)))
+        if mode != "Shortest route":
+            st.write(forest)
         st.write(list(g.edges()), g.lists(), g.adj, g.matrix())
 
 

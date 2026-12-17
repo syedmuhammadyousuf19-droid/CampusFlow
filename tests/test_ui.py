@@ -1,22 +1,82 @@
 from streamlit.testing.v1 import AppTest
+import pytest
+
+
+def show(page):
+    app = AppTest.from_file("../app.py", default_timeout=20).run()
+    app.button(key=f"nav{page}").click().run()
+    assert not app.exception
+    return app
+
+
+def click(app, label):
+    next(b for b in app.main.button if b.label == label).click().run()
+    assert not app.exception
 
 
 def test_pages():
-    app = AppTest.from_file("../app.py", default_timeout=20).run()
-    assert not app.exception
-    for page in app.sidebar.radio[0].options:
-        app.sidebar.radio[0].set_value(page).run()
-        assert not app.exception, page
+    app = show(0)
+    for i in range(15):
+        app.button(key=f"nav{i}").click().run()
+        assert not app.exception, i
+        assert app.session_state.current == i
 
 
-def test_round_trip():
-    app = AppTest.from_file("../app.py", default_timeout=20).run()
-    app.sidebar.radio[0].set_value("Student Management").run()
-    app.main.text_input[0].set_value("S11")
-    app.main.text_input[1].set_value("Test Student")
-    app.main.button[0].click().run()
-    assert len(app.session_state["campus"].students) == 7
-    app.sidebar.button[0].click().run()
-    assert len(app.session_state["campus"].students) == 6
-    app.sidebar.button[1].click().run()
-    assert len(app.session_state["campus"].students) == 7
+@pytest.mark.parametrize(
+    "page,noun,code", [(1, "student", "S11"), (2, "course", "CS88")]
+)
+def test_round_trip(page, noun, code):
+    app = show(page)
+
+    def add():
+        app.main.text_input[0].set_value(code)
+        app.main.text_input[1].set_value("New name")
+        click(app, "Add " + noun)
+
+    add()
+    assert code in app.success[0].value
+    assert app.main.text_input[0].value == ""
+    add()
+    assert "already exists" in app.error[0].value
+    assert app.main.text_input[0].value == code
+    app.main.selectbox[0].set_value(code).run()
+    click(app, "Delete " + noun)
+    assert app.warning
+    click(app, "Confirm delete " + noun)
+    assert "deleted" in app.success[0].value
+    app.sidebar.button[15].click().run()
+    assert "undone" in app.success[0].value
+    app.sidebar.button[16].click().run()
+    assert "reapplied" in app.success[0].value
+
+
+def test_map():
+    app = show(10)
+    assert "7 min walk" in app.success[0].value
+    app.main.selectbox[1].set_value("Gate").run()
+    assert "0 min" in app.success[0].value
+    click(app, "Reset map")
+    assert "7 min" in app.success[0].value
+
+
+def test_guided_visualizer():
+    app = show(13)
+    click(app, "Append")
+    assert not app.error
+    assert "8" in app.main.code[1].value
+    click(app, "Next step")
+    assert app.main.slider[0].value == 2
+    click(app, "Reset demonstration")
+    assert app.main.slider[0].value == 1
+
+
+def test_status_messages():
+    app = show(4)
+    app.main.text_input[0].set_value("Transcript")
+    click(app, "Join queue")
+    assert app.success and app.main.text_input[0].value == ""
+    click(app, "Serve most urgent")
+    assert "assigned" in app.success[0].value
+    app.button(key="nav8").click().run()
+    click(app, "Save mark")
+    assert "saved" in app.success[0].value
