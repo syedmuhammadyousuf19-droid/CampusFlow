@@ -1,3 +1,4 @@
+from modules import results
 from data_structures.priority import Heap
 from data_structures.maps import Hash
 from modules import trees
@@ -21,6 +22,7 @@ db = state.campus
 pages = ['Dashboard','Student Management','Course Management','Registration History',
          'Student Service Desk','Algorithm Performance Analyzer']
 pages += ['Scholarship Management','Tree comparison']
+pages += ['Result and Merit Management','University Document Search Engine']
 with st.sidebar:
     st.title("◈ CampusFlow")
     st.caption("SMIU   /   SOFTWARE ENGINEERING")
@@ -145,6 +147,7 @@ elif page == pages[4]:
         st.toast("Assigned to "+state.staff.rotate())
         save()
 elif page == pages[5]:
+    results.compare()
     n = st.slider("Linear search · input size",1,20000,1000)
     st.dataframe(list(benchmark(n)))
     st.write("100 trials per case. Average uses uniformly sampled hits. Best Θ(1), average and worst Θ(n). Auxiliary space Θ(1). Ω bounds from below, O from above and Θ from both sides.")
@@ -163,3 +166,7 @@ elif page == pages[6]:
         st.write(rank+1,db.students[-i].label(),round(score,2))
 elif page == pages[7]:
     trees.show(ids,codes)
+elif page == pages[8]:
+    results.merit(db,d,ids,codes,save)
+elif page == pages[9]:
+    results.documents()
