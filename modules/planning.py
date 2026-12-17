@@ -1,3 +1,4 @@
+from components.records import show_diagram
 import streamlit as st
 import plotly.graph_objects as go
 from algorithms.graphs import Graph
@@ -147,7 +148,7 @@ def prerequisites(codes):
         st.error("Cycle detected. Remove a dependency to enable ordering.")
     else:
         st.success("Valid order · " + " → ".join(g.topo()))
-    st.write("Reachable courses including self", g.closure())
+
     fig = go.Figure()
     pos = {k: (i, i % 2) for i, k in enumerate(codes)}
     fig.add_scatter(
@@ -172,7 +173,17 @@ def prerequisites(codes):
             arrowsize=2,
             standoff=9,
         )
-    st.plotly_chart(fig.update_layout(xaxis_visible=False, yaxis_visible=False))
+    show_diagram(
+        fig.update_layout(
+            xaxis_visible=False,
+            yaxis_visible=False,
+            height=320,
+            margin=dict(t=35, b=20, l=35, r=35),
+        )
+    )
+    with st.expander("Reachable courses including self"):
+        for course, targets in g.closure().items():
+            st.write(course + " · " + ", ".join(targets))
 
 
 def memory(db):
@@ -198,14 +209,20 @@ def memory(db):
     tree = BTree(3, 6)
     for s in db.students:
         tree.insert(s.code)
-    st.plotly_chart(diagram(tree.root))
+    show_diagram(diagram(tree.root))
     key = st.text_input("Find student ID", "S01")
-    st.write("Indexed", tree.find(key))
+    if tree.find(key.strip()):
+        st.success("Student ID found in the index.")
+    else:
+        st.info("Student ID not found.")
     st.subheader("External sort · temporary files")
     try:
         values = list(
             map(int, st.text_input("Run input", "8 2 1 4 9 6 7 3 0 2 4 5").split())
         )
-        st.write(list(external(values[:500], size)))
+        st.code(
+            "  ".join(map(str, external(values[:500], size))) or "No numbers entered",
+            wrap_lines=True,
+        )
     except ValueError as e:
         st.error(str(e))

@@ -39,7 +39,7 @@ def test_round_trip(page, noun, code):
     add()
     assert "already exists" in app.error[0].value
     assert app.main.text_input[0].value == code
-    app.main.selectbox[0].set_value(code).run()
+    app.main.selectbox[-1].set_value(code).run()
     click(app, "Delete " + noun)
     assert app.warning
     click(app, "Confirm delete " + noun)
@@ -53,7 +53,7 @@ def test_round_trip(page, noun, code):
 def test_map():
     app = show(10)
     assert "7 min walk" in app.success[0].value
-    app.main.selectbox[1].set_value("Gate").run()
+    app.selectbox(key="destination").set_value("Gate").run()
     assert "0 min" in app.success[0].value
     click(app, "Reset map")
     assert "7 min" in app.success[0].value
@@ -80,3 +80,32 @@ def test_status_messages():
     app.button(key="nav8").click().run()
     click(app, "Save mark")
     assert "saved" in app.success[0].value
+
+
+def test_jump_and_quick_links():
+    app = show(0)
+    app.button(key="open10").click().run()
+    assert app.selectbox(key="jump").value == 10
+    app.selectbox(key="jump").set_value(14).run()
+    assert app.main.title[0].value == "Textbook guide"
+    for n in range(1, 16):
+        app.main.selectbox[-1].set_value(n).run()
+        assert app.main.subheader and not app.exception
+
+
+def test_tree_feedback():
+    app = show(7)
+    click(app, "Insert")
+    assert "Inserted" in app.info[0].value
+    click(app, "Insert")
+    assert "already exists" in app.info[0].value
+    click(app, "Delete")
+    assert "Deleted" in app.info[0].value
+    click(app, "Find")
+    assert "not found" in app.info[0].value
+
+
+def test_documents_empty_search():
+    app = show(9)
+    app.main.text_input[0].set_value("unmatched search").run()
+    assert "No matches" in app.info[0].value

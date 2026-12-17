@@ -25,26 +25,55 @@ GROUPS = {
 }
 
 
+PAGES = {i: (group, title) for group, links in GROUPS.items() for i, title, _ in links}
+
+
 def navigate(i):
     st.session_state.current = i
     st.session_state.pop("confirm", None)
+    if st.session_state.get("jump") != i:
+        st.session_state.jump = i
+
+
+def jump():
+    navigate(st.session_state.jump)
+
+
+def mobile_picker():
+    with st.container(key="mobile_picker"):
+        st.selectbox(
+            "Go to page",
+            list(PAGES),
+            key="jump",
+            format_func=lambda i: PAGES[i][1],
+            icon=":material/apps:",
+            label_visibility="collapsed",
+            on_change=jump,
+            filter_mode=None,
+        )
 
 
 def sidebar():
     current = st.session_state.setdefault("current", 0)
     st.markdown('<div class="brand">◈ &nbsp;CampusFlow</div>', unsafe_allow_html=True)
-    for group, links in GROUPS.items():
-        st.markdown(f'<div class="group">{group}</div>', unsafe_allow_html=True)
-        for i, title, icon in links:
-            st.button(
-                title,
-                icon=f":material/{icon}:",
-                key=f"nav{i}",
-                width="stretch",
-                type="primary" if i == current else "tertiary",
-                on_click=navigate,
-                args=(i,),
+    with st.container(key="navigation"):
+        for group, links in GROUPS.items():
+            section = (
+                st.container()
+                if group == "Overview"
+                else st.expander(
+                    group, expanded=group == PAGES[current][0], key="section_" + group
+                )
             )
-            if i == current:
-                active = group, title
-    return current, active
+            with section:
+                for i, title, icon in links:
+                    st.button(
+                        title,
+                        icon=f":material/{icon}:",
+                        key=f"nav{i}",
+                        width="stretch",
+                        type="primary" if i == current else "tertiary",
+                        on_click=navigate,
+                        args=(i,),
+                    )
+    return current, PAGES[current]

@@ -14,10 +14,12 @@ from algorithms.text import (
 )
 
 
-def merit(db, d, ids, codes, save):
+def merit(db, d, ids, codes, save, student_label, course_label):
+    if not ids or not codes:
+        st.info("Add students and courses before entering marks.")
     if ids and codes:
-        i = ids.index(st.selectbox("Student", ids))
-        j = codes.index(st.selectbox("Course", codes))
+        i = ids.index(st.selectbox("Student", ids, format_func=student_label))
+        j = codes.index(st.selectbox("Course", codes, format_func=course_label))
         value = st.number_input(
             "Mark",
             0,
@@ -25,7 +27,7 @@ def merit(db, d, ids, codes, save):
             db.marks[i][j],
             key=f"mark{i}-{j}-{st.session_state.get('revision', 0)}",
         )
-        if st.button("Save mark"):
+        if st.button("Save mark", type="primary", disabled=value is None):
             d["marks"][i][j] = value
             save(f"Marks saved for {ids[i]} in {codes[j]}.")
         st.dataframe(
@@ -39,7 +41,10 @@ def merit(db, d, ids, codes, save):
         marks = [x for x in row if x is not None]
         if marks:
             scores.append((-sum(marks) / len(marks), i))
+    if ids and codes and not scores:
+        st.info("Save a mark to start the merit list.")
     if scores:
+        st.subheader("Merit list")
         method = st.selectbox("Rank by average", list(METHODS)[:7])
         order, _, _ = run(scores, method)
         st.dataframe(
@@ -82,7 +87,8 @@ def compare():
     st.caption(
         "One instrumented run per method. Counts key comparisons and explicit exchanges, excluding writes and shifts. Space excludes the common input copy."
     )
-    st.write(result)
+    st.write("Sorted values")
+    st.code("  ".join(map(str, result)) or "No numbers entered", wrap_lines=True)
 
 
 def documents():
@@ -94,21 +100,34 @@ def documents():
     }
     postings, freq, trie = index(docs)
     q = st.text_input("Word, prefix or phrase", "spring", max_chars=100).lower()
-    st.write("Autocomplete", list(trie.compress().complete(q)))
-    st.write(
-        "Exact word occurrences",
-        freq.get(q, 0),
-        list(dict.fromkeys(postings.get(q, []))),
-    )
+    q = q.strip()
+    suggestions = list(trie.compress().complete(q)) if q else []
+    if suggestions:
+        st.caption("Suggestions · " + " · ".join(suggestions))
+    if q in postings:
+        st.caption(
+            f"{freq[q]} exact word matches in " + ", ".join(dict.fromkeys(postings[q]))
+        )
     method = st.selectbox(
-        "Substring search", [brute, boyer, kmp], format_func=lambda f: f.__name__
+        "Substring search",
+        [brute, boyer, kmp],
+        format_func=lambda f: {
+            brute: "Brute force",
+            boyer: "Boyer–Moore",
+            kmp: "Knuth–Morris–Pratt",
+        }[f],
     )
+    found = False
     for title, text in docs.items():
         start = method(text.lower(), q)
         if start >= 0:
+            found = True
             st.subheader(title)
             st.write(text)
-            st.caption(f"Match at offset {start}")
+            if q:
+                st.caption(f"Match at offset {start}")
+    if not found:
+        st.info("No matches. Try a shorter phrase or clear the search.")
     with st.expander("Text algorithms"):
         s = st.text_input("Text to compress", "campus campus", max_chars=150)
         bits, codes = encode(s)

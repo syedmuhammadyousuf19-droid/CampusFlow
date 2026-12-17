@@ -32,3 +32,30 @@ h1{font-size:1.85rem!important}
 [data-testid=stSidebar] [data-testid=stButton] button {justify-content:flex-start!important;text-align:left}
 [data-testid=stSidebar] [data-testid=stButton] button:disabled {color:#bac3e0!important}
 [data-testid=stSidebar] button:disabled p {color:#bac3e0!important}
+/* Use a native, non-typing page picker on small touch screens. */
+@media(min-width:769px){.st-key-mobile_picker {display:none}}
+@media(max-width:768px){
+  .stMainBlockContainer {padding-bottom:calc(6rem + env(safe-area-inset-bottom))}
+  .st-key-mobile_picker [data-testid=stSelectbox] [role=group] {border:1px solid #818cf880;background:#818cf813;min-height:46px}
+  .stMain button {min-height:42px}
+  .stMain input {font-size:16px}
+  .stMain table {display:block;max-width:100%;overflow-x:auto}
+}
+[data-testid=stSidebar] [data-testid=stSidebarHeader] {padding: .6rem 1rem; min-height:3rem}
+[data-testid=stSidebar] [data-testid=stSidebarUserContent] {padding:0 1rem calc(6rem + env(safe-area-inset-bottom))}
+[data-testid=stSidebar] [data-testid=stSidebarHeader] button,
+[data-testid=stSidebar] [data-testid=stSidebarCollapseButton] button {background:#ffffff20;color:white!important;min-height:42px;min-width:42px;opacity:1}
+[data-testid=stSidebar] [data-testid=stSidebarCollapseButton],
+[data-testid=stSidebar] [data-testid=stSidebarCollapseButton] span {opacity:1!important;color:white!important;visibility:visible}
+[data-testid=stSidebar] summary span, [data-testid=stSidebar] summary svg {color:#e1eaff!important}
+[data-testid=stSidebar] summary {min-height:46px}
+[data-testid=stSidebar] details {border-color:#ffffff21;border-radius:12px;background:#ffffff06}
+[data-testid=stSidebar] details[open] {background:#080e242b}
+[data-testid=stSidebar] .brand {padding:0 .35rem .75rem}
+[data-testid=stSidebar] [data-testid=stCaptionContainer] p {padding-top:.6rem;color:#c6d4f1}
+.st-key-navigation [data-testid=stExpanderDetails] {padding:0 .45rem .45rem}
+.st-key-navigation button {min-height:42px}
+.st-key-navigation button > div {justify-content:flex-start!important;width:100%}
+.st-key-history_tools {flex-wrap:nowrap!important}
+[data-testid=stSidebar] .st-key-history_tools button {justify-content:center!important;min-height:42px}
+[data-testid=stSidebar] [data-testid=stFileUploader] label p {color:white}

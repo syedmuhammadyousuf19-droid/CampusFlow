@@ -1,3 +1,4 @@
+from components.records import show_diagram
 from utils.tracing import trace as capture
 import inspect
 import json
@@ -426,7 +427,7 @@ def show():
                 if isinstance(obj, pq.Heap)
                 else getattr(obj, "root", obj)
             )
-            st.plotly_chart(diagram(root, name == "RB"))
+            show_diagram(diagram(root, name == "RB"))
         if isinstance(obj, tr.Tree):
             st.write(
                 "Preorder",
@@ -456,7 +457,7 @@ def show():
         if isinstance(obj, g.Graph):
             from visualizations.nodes import graph_diagram
 
-            st.plotly_chart(graph_diagram(obj))
+            show_diagram(graph_diagram(obj))
         if isinstance(obj, maps.Hash):
             st.write("Load", obj.load, [bucket.a for bucket in obj.a])
         rows = trace(name, args, ops, seed)

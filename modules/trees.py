@@ -1,3 +1,4 @@
+from components.records import show_diagram
 import streamlit as st
 from time import perf_counter_ns
 from data_structures.trees import Tree, expression, evaluate, Search, BTree
@@ -9,12 +10,19 @@ def show(ids, codes):
     kind = st.selectbox("Search tree · RB denotes red-black", kinds)
     seed = st.text_input("Initial keys · space separated", " ".join(ids))
     state = st.session_state
-    if state.get("seed") != seed or st.button("Reset operations"):
+    reset = st.button("Reset operations", icon=":material/refresh:")
+    if state.get("seed") != seed or reset:
         state.seed, state.ops = seed, []
-    key = st.text_input("Key", "S07")
-    for col, op in zip(st.columns(3), ["insert", "delete", "find"]):
-        if col.button(op.title()) and key:
-            state.ops.append((op, key))
+    key = st.text_input("Key", "S07", max_chars=100).strip()
+    if len(seed.split()) > 500:
+        st.warning("Only the first 500 starting keys are displayed.")
+    with st.container(horizontal=True):
+        for op in ["insert", "delete", "find"]:
+            if st.button(op.title(), disabled=not key):
+                if len(state.ops) >= 150:
+                    st.warning("Reset operations to start another comparison.")
+                else:
+                    state.ops.append((op, key))
     rows = []
     for name in kinds:
         t = (
@@ -24,22 +32,42 @@ def show(ids, codes):
             if name == "(2,4)"
             else Search(name)
         )
+        known = set(seed.split()[:500])
         start = perf_counter_ns()
         for k in seed.split()[:500]:
             t.insert(k)
         result = None
         for op, k in state.ops:
-            result = getattr(t, op)(k)
+            if op == "insert":
+                exists = k in known
+                known.add(k)
+                t.insert(k)
+                result = f"{k} already exists." if exists else f"Inserted {k}."
+            elif op == "find":
+                result = f"Found {k}." if t.find(k) else f"{k} was not found."
+            else:
+                known.discard(k)
+                result = f"Deleted {k}." if t.delete(k) else f"{k} was not found."
         elapsed = perf_counter_ns() - start
         rows.append(
             dict(tree=name, keys=len(list(t)), events=len(t.events), ns=elapsed)
         )
         if name == kind:
-            st.plotly_chart(diagram(t.root, name == "RB"))
-            st.write("In order", list(t))
-            if result is not None:
-                st.write("Last result", result)
-            st.write("Balance events", t.events)
+            if result:
+                st.info(result)
+            if list(t):
+                show_diagram(diagram(t.root, name == "RB"), key="search_tree")
+                st.write("In order · " + " → ".join(list(t)))
+            else:
+                st.info("Empty tree. Insert a key to begin.")
+            with st.expander(f"Balance events · {len(t.events)}"):
+                if t.events:
+                    st.dataframe(
+                        [dict(action=a, key=str(k)) for a, k in t.events],
+                        hide_index=True,
+                    )
+                else:
+                    st.caption("No rotations or page repairs.")
     st.caption("Same keys and operations · single run including insertion and repairs")
     st.dataframe(rows)
     st.subheader("Department hierarchy")
@@ -48,12 +76,17 @@ def show(ids, codes):
         Tree("Software Engineering", *(Tree(k) for k in codes)),
         Tree("Mathematics"),
     )
-    st.plotly_chart(diagram(root))
-    st.write("Euler tour", list(root.tour()))
-    text = st.text_input("Arithmetic expression", "(12+8)*3")
+    show_diagram(diagram(root))
+    with st.expander("Euler tour"):
+        st.dataframe(
+            [dict(event=e, node=n, depth=d) for e, n, d in root.tour()], hide_index=True
+        )
+    st.subheader("Expression calculator")
+    text = st.text_input("Arithmetic expression", "(12+8)*3", max_chars=100)
     try:
         t = expression(text)
-        st.plotly_chart(diagram(t))
-        st.write("Postorder", list(t.traverse("post")), "Result", evaluate(t))
+        show_diagram(diagram(t), key="expression_tree")
+        st.write("Postorder · " + " → ".join(map(str, t.traverse("post"))))
+        st.success(f"Result · {evaluate(t)}")
     except (ValueError, SyntaxError, ArithmeticError, RecursionError) as e:
         st.error(str(e))

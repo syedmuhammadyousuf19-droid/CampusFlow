@@ -1,4 +1,4 @@
-from components.navigation import sidebar, navigate
+from components.navigation import sidebar, navigate, mobile_picker
 from components.records import table
 from data_structures.sequences import Ring
 from modules import explorer
@@ -39,15 +39,26 @@ def changed(message, highlight=None):
 
 with st.sidebar:
     page, (group, title) = sidebar()
-    st.divider()
-    a, b = st.columns(2)
-    if a.button("↶ Undo", disabled=not db.undo):
-        db.restore()
-        changed("Last change undone.")
-    if b.button("↷ Redo", disabled=not db.redo):
-        db.restore(True)
-        changed("Change reapplied.")
-    st.download_button("Export JSON", json.dumps(db.snapshot()), "campus.json")
+    st.caption("SESSION TOOLS")
+    with st.container(horizontal=True, gap="small", key="history_tools"):
+        if st.button(
+            "Undo", icon=":material/undo:", disabled=not db.undo, width="stretch"
+        ):
+            db.restore()
+            changed("Last change undone.")
+        if st.button(
+            "Redo", icon=":material/redo:", disabled=not db.redo, width="stretch"
+        ):
+            db.restore(True)
+            changed("Change reapplied.")
+    st.download_button(
+        "Export session",
+        json.dumps(db.snapshot()),
+        "campus.json",
+        mime="application/json",
+        icon=":material/download:",
+        width="stretch",
+    )
     with st.expander("Import session"):
         file = st.file_uploader("Campus JSON", type="json")
         if file and file.size > 2000000:
@@ -58,13 +69,30 @@ with st.sidebar:
                 changed("Campus records imported.")
             except (ValueError, RecursionError) as e:
                 st.error(str(e))
-    st.caption("Fictional data · Session only\n\nTheme in ⋮ → Settings")
+    st.caption("Demo data resets on reload. Export to keep your changes.")
 
 d = db.snapshot()
 ids = [s.code for s in db.students]
 codes = [c.code for c in db.courses]
 revision = state.get("revision", 0)
-st.caption("SMIU   /   " + group.upper() + "   /   SEMESTER 03")
+students = dict(d["students"])
+courses = dict(d["courses"])
+
+
+def student_label(code):
+    return f"{code} · {students[code]}"
+
+
+def course_label(code):
+    return f"{code} · {courses[code]}"
+
+
+def cancel_confirmation():
+    state.pop("confirm", None)
+
+
+mobile_picker()
+st.caption("CAMPUSFLOW   /   " + group.upper())
 st.title(title)
 highlight = state.pop("highlight", None)
 if "notice" in state:
@@ -189,7 +217,7 @@ elif page in (1, 2):
                 "Choose a " + noun,
                 keys,
                 format_func=lambda x: f"{x} · {d[k][index[x]][1]}",
-                on_change=lambda: state.pop("confirm", None),
+                on_change=cancel_confirmation,
             )
             i = index[key]
             if st.button("View record"):
@@ -222,7 +250,16 @@ elif page in (1, 2):
                         row.pop(i)
                 save(f"{noun.title()} {key} deleted. Use Undo to restore it.")
 elif page == 3:
-    row = [st.selectbox("Student", ids), st.selectbox("Course", codes)]
+    if not ids or not codes:
+        st.info("Add a student and a course before registering.")
+    row = [
+        st.selectbox(
+            "Student", ids, format_func=student_label, on_change=cancel_confirmation
+        ),
+        st.selectbox(
+            "Course", codes, format_func=course_label, on_change=cancel_confirmation
+        ),
+    ]
     if row in d["history"]:
         st.info("Already registered for this course.")
         if confirm(tuple(row), "Withdraw", f"Withdraw {row[0]} from {row[1]}?"):
@@ -234,7 +271,7 @@ elif page == 3:
     table(list(db.history), ["Student", "Course"])
 elif page == 4:
     ticket = [
-        st.selectbox("Student", ids),
+        st.selectbox("Student", ids, format_func=student_label),
         st.text_input("Request", key=f"request{revision}", max_chars=100).strip(),
         st.slider("Priority · 1 is most urgent", 1, 5),
     ]
@@ -265,14 +302,16 @@ elif page == 5:
     st.info(
         "Invariant · Before index i, the prefix contains no match. A mismatch extends that prefix by one. Exhaustion therefore proves absence."
     )
+    st.subheader("Growth models")
     st.plotly_chart(
         px.line(
             [growth(i) for i in range(1, 31)],
             x=list(range(1, 31)),
             y=list(growth(1)),
             log_y=True,
-            title="Growth models · theoretical units",
-        )
+            labels={"x": "Input size", "value": "Theoretical units"},
+        ).update_layout(legend_orientation="h", margin=dict(l=5, r=5, t=10)),
+        config={"displayModeBar": False, "scrollZoom": False, "staticPlot": True},
     )
 elif page == 6:
     st.caption(
@@ -284,13 +323,15 @@ elif page == 6:
         scores = [x for x in row if x is not None]
         if scores:
             h.add((sum(scores) / len(scores), -i))
+    if not h:
+        st.info("Save a mark in Results & merit to see eligible students.")
     for rank in range(min(count, len(h))):
         score, i = h.pop()
-        st.write(rank + 1, db.students[-i].label(), round(score, 2))
+        st.write(f"**{rank + 1}.** {db.students[-i].label()} · {score:.2f}%")
 elif page == 7:
     trees.show(ids, codes)
 elif page == 8:
-    results.merit(db, d, ids, codes, save)
+    results.merit(db, d, ids, codes, save, student_label, course_label)
 elif page == 9:
     results.documents()
 elif page == 10:
@@ -302,5 +343,19 @@ elif page == 12:
 elif page == 13:
     explorer.show()
 elif page == 14:
-    st.markdown(Path("COVERAGE.md").read_text())
-    st.markdown(Path("documentation/THEORY.md").read_text())
+    chapter = st.selectbox(
+        "Chapter", range(1, 16), format_func=lambda n: f"Chapter {n}"
+    )
+    coverage = Path("COVERAGE.md").read_text()
+    for line in coverage.splitlines():
+        if line.startswith(f"| {chapter}."):
+            section, concept, source, feature, status = line.strip("|").split("|")
+            with st.container(border=True):
+                st.subheader(feature.strip())
+                st.write(concept.strip())
+                st.caption(f"Sections {section.strip()} · {source.strip()}")
+                st.caption(status.strip())
+    with st.expander("Full chapter matrix"):
+        st.markdown(coverage)
+    with st.expander("Theory and complexity notes"):
+        st.markdown(Path("documentation/THEORY.md").read_text())

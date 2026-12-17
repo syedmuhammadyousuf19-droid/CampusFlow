@@ -24,7 +24,7 @@ In Windows PowerShell, create the environment with `py -3.11 -m venv .venv` and 
 
 ## Finding your way around
 
-Use the four sidebar groups or jump straight to Students, Courses or Campus routes from the dashboard. On a phone, open the sidebar with the chevron at the upper left. Adding a student or course clears the fields and flags the new row. Duplicate IDs keep the form open for correction. Open the edit panel to change or delete an entry. Undo and Redo are below the navigation links.
+On a phone, tap the current page name above the heading to switch pages. The upper-left chevron opens the sidebar with collapsible Academics, Campus services and DSA learning sections. The dashboard also links directly to Students, Courses and Campus routes. Adding a student or course clears the fields and flags the new row. Duplicate IDs keep the form open for correction. Open the edit panel to change or delete an entry. Undo, Redo and JSON import/export are under Session tools. The Textbook guide opens one chapter at a time, with the complete matrix and theory notes available below it.
 
 The campus diagram fits its container and stays fixed on tap. Choose From and To to change the highlighted walk. Path closures lets you block a road. Reset map restores the default endpoints, all paths and shortest-route mode. The green route uses the fictional walking times shown on the paths.
 
@@ -71,7 +71,7 @@ This teaching application has no authentication, persistent database or multiuse
 
 Run `python -m pytest -q` from the root. See [local test results](documentation/tests.txt). GitHub Actions runs the same suite on pushes and pull requests when enabled. The invariant tests check tree ordering, height, coloring and page occupancy across randomized insert/delete sequences.
 
-[Desktop dashboard](screenshots/dashboard.png) · [Mobile dashboard](screenshots/mobile.png) · [Campus routes](screenshots/routes.png) · [Mobile routes](screenshots/mobile-routes.png) · [Compare trees](screenshots/tree.png)
+[Desktop dashboard](screenshots/dashboard.png) · [Mobile dashboard](screenshots/mobile.png) · [Mobile menu](screenshots/menu.png) · [Campus routes](screenshots/routes.png) · [Mobile routes](screenshots/mobile-routes.png) · [Compare trees](screenshots/tree.png)
 
 ## Academic reference
 
