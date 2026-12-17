@@ -4,3 +4,12 @@
 [data-testid=stMetric], [data-testid=stVerticalBlockBorderWrapper]{padding:1rem;border-radius:20px;border:1px solid #9eaee744;background:#adbbff12;backdrop-filter:blur(16px)}
 h1,h2,h3 {letter-spacing:-.035em}
 [data-testid=stMetricValue]{font-weight:700;color:#8285ff}
+[data-testid=stSidebar] [role=radiogroup] label p,
+[data-testid=stSidebar] summary p {color:#eef2ff!important;font-weight:500;font-size:.9rem}
+[data-testid=stSidebar] [role=radiogroup] label {width:100%;padding:5px 10px;border-radius:9px}
+[data-testid=stSidebar] [role=radiogroup] label:has(input:checked){background:#5559ca}
+[data-testid=stSidebar] [role=radiogroup] label:hover {background:#6565ed66}
+[data-testid=stSidebar] [role=radiogroup] label>div:first-child {display:none}
+[data-testid=stSidebar] [role=radiogroup]{gap:2px}
+[data-testid=stSidebar] [data-testid=stCaptionContainer] p {color:#c4cdf4}
+@media(max-width:700px){.block-container{padding:4rem 1rem 2rem}h1{font-size:1.9rem!important}}
