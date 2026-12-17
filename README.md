@@ -1,7 +1,7 @@
 # CampusFlow
 Smart University Management System implementing Data Structures and Algorithms using Python and Streamlit.
 
-**Sindh Madressatul Islam University** · Software Engineering · Semester 3  
+**Sindh Madressatul Islam University** · Software Engineering · Semester 3
 **Data Structures (Theory)** · Python 3.11
 
 CampusFlow connects university workflows to the data structures that implement them. The project demonstrates how to choose a representation, explain an invariant, compare asymptotic bounds and test an implementation against observable results. All demonstration records are fictional.
