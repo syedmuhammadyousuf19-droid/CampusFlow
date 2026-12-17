@@ -1,3 +1,4 @@
+from components.performance import measurements, compare
 from components.menu import sidebar, navigate, mobile_picker
 from components.displays import table
 from data_structures.sequences import Ring
@@ -20,6 +21,8 @@ st.markdown(
     "<style>" + Path("assets/style.css").read_text() + "</style>",
     unsafe_allow_html=True,
 )
+# Only this local static asset is allowed to run JavaScript.
+st.html(Path("assets/navigation.html"), unsafe_allow_javascript=True)
 state = st.session_state
 if "campus" not in state:
     state.campus = Campus()
@@ -294,9 +297,13 @@ elif page == 4:
             d["tickets"].pop(queue.pop()[1])
             save("Urgent request assigned to " + state.staff.rotate() + ".")
 elif page == 5:
-    results.compare()
+    compare()
     n = st.slider("Linear search · input size", 1, 20000, 1000)
-    st.dataframe(list(benchmark(n)))
+    measurements(
+        list(benchmark(n)),
+        {"case": "Case", "comparisons": "Comparisons", "mean_ns": "Mean time (ns)"},
+        "linear",
+    )
     st.write(
         "100 trials per case. Average uses uniformly sampled hits. Best Θ(1), average and worst Θ(n). Auxiliary space Θ(1). Ω bounds from below, O from above and Θ from both sides."
     )

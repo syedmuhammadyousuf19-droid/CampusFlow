@@ -1,5 +1,4 @@
 import streamlit as st
-from time import perf_counter_ns
 from algorithms.sorting import METHODS, run, select
 from algorithms.text import (
     index,
@@ -56,39 +55,6 @@ def merit(db, d, ids, codes, save, student_label, course_label):
         k = st.number_input("Find rank by Quickselect", 1, len(scores), 1)
         v, i = select(scores, k - 1)
         st.success(f"{ids[i]} · {-v:.2f}")
-
-
-def compare():
-    st.subheader("Sorting comparison")
-    try:
-        a = list(map(int, st.text_input("Integer keys", "14 9 31 9 2 17").split()))[
-            :500
-        ]
-    except ValueError:
-        st.error("Enter integers")
-        return
-    rows = []
-    for name, (time, space, stable) in METHODS.items():
-        start = perf_counter_ns()
-        result, c, s = run(a, name)
-        elapsed = perf_counter_ns() - start
-        rows.append(
-            dict(
-                method=name,
-                ns=elapsed,
-                comparisons=c,
-                swaps=s,
-                stable=stable,
-                worst=time,
-                space=space,
-            )
-        )
-    st.dataframe(rows)
-    st.caption(
-        "One instrumented run per method. Counts key comparisons and explicit exchanges, excluding writes and shifts. Space excludes the common input copy."
-    )
-    st.write("Sorted values")
-    st.code("  ".join(map(str, result)) or "No numbers entered", wrap_lines=True)
 
 
 def documents():

@@ -24,6 +24,8 @@ In Windows PowerShell, create the environment with `py -3.11 -m venv .venv` and 
 
 ## Finding your way around
 
+On phones the sidebar closes after a page selection. Performance uses cards on narrow screens and a sortable, downloadable table on wider screens.
+
 On a phone, tap the current page name above the heading to switch pages. The upper-left chevron opens the sidebar with collapsible Academics, Campus services and DSA learning sections. The dashboard also links directly to Students, Courses and Campus routes. Adding a student or course clears the fields and flags the new row. Duplicate IDs keep the form open for correction. Open the edit panel to change or delete an entry. Undo, Redo and JSON import/export are under Session tools. The Textbook guide opens one chapter at a time, with the complete matrix and theory notes available below it.
 
 The campus diagram fits its container and stays fixed on tap. Choose From and To to change the highlighted walk. Path closures lets you block a road. Reset map restores the default endpoints, all paths and shortest-route mode. The green route uses the fictional walking times shown on the paths.

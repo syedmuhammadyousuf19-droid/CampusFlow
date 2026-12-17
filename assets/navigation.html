@@ -1,0 +1,20 @@
+<script>
+(() => {
+  // Delegate once because Streamlit replaces the buttons during reruns.
+  if (window.campusFlowNavigation) return;
+  window.campusFlowNavigation = true;
+  document.addEventListener("click", event => {
+    const link = event.target.closest(".st-key-navigation [data-testid='stButton'] button");
+    if (!link) return;
+    requestAnimationFrame(() => {
+      if (matchMedia("(max-width: 768px)").matches) {
+        const close = document.querySelector(
+          "[data-testid='stSidebar'] button[aria-controls='stSidebar'][aria-expanded='true']"
+        );
+        close?.click();
+      }
+      document.querySelector("[data-testid='stMain']")?.scrollTo(0, 0);
+    });
+  }, true);
+})();
+</script>

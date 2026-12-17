@@ -109,3 +109,17 @@ def test_documents_empty_search():
     app = show(9)
     app.main.text_input[0].set_value("unmatched search").run()
     assert "No matches" in app.info[0].value
+
+
+def test_performance_results():
+    app = show(5)
+    assert len(app.dataframe[0].value) == 9
+    assert len(app.dataframe[1].value) == 3
+    assert any(
+        "measurements" in el.proto.body and "Bubble" in el.proto.body
+        for el in app.get("html")
+    )
+    app.main.text_input[0].set_value("bad input").run()
+    assert app.error
+    app.button(key="nav0").click().run()
+    assert app.main.title[0].value == "Dashboard"
