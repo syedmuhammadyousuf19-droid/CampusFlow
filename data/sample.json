@@ -1,0 +1,7 @@
+{
+ "students":[["S04","Sara Noor"],["S02","Mina Shah"],["S06","Ali Mir"],["S01","Zara Khan"],["S05","Omar Iqbal"],["S03","Hina Ali"]],
+ "courses":[["SE101","Programming"],["SE202","Data Structures"],["SE301","Algorithms"],["MA101","Discrete Mathematics"]],
+ "history":[["S04","SE101"],["S01","SE101"],["S06","SE202"],["S02","MA101"],["S03","SE101"]],
+ "tickets":[["S02","Library card",2],["S04","Exam slip",1]],
+ "marks":[[78,87,80,91],[89,91,76,82],[66,75,71,87],[96,90,93,92],[70,74,81,79],[81,94,83,90]]
+}
