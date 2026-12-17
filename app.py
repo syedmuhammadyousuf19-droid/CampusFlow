@@ -1,3 +1,6 @@
+from data_structures.priority import Heap
+from data_structures.maps import Hash
+from modules import trees
 import json
 from pathlib import Path
 import streamlit as st
@@ -17,6 +20,7 @@ if 'campus' not in state:
 db = state.campus
 pages = ['Dashboard','Student Management','Course Management','Registration History',
          'Student Service Desk','Algorithm Performance Analyzer']
+pages += ['Scholarship Management','Tree comparison']
 with st.sidebar:
     st.title("◈ CampusFlow")
     st.caption("SMIU   /   SOFTWARE ENGINEERING")
@@ -94,7 +98,10 @@ elif page in pages[1:3]:
     table(d[k],['ID','Name'])
     if keys:
         key = st.selectbox("Lookup",keys)
-        i = keys.index(key)
+        index = Hash(probe=student)
+        for pos,item in enumerate(keys):
+            index[item] = pos
+        i = index[key]
         if st.button("View record"):
             db.recent.access(key)
             st.write((db.students if student else db.courses)[i].label())
@@ -132,9 +139,27 @@ elif page == pages[4]:
         d['tickets'].pop(0)
         st.toast("Assigned to "+state.staff.rotate())
         save()
+    if st.button("Serve most urgent",disabled=not db.tickets):
+        queue = Heap((row[2],i) for i,row in enumerate(db.tickets))
+        d['tickets'].pop(queue.pop()[1])
+        st.toast("Assigned to "+state.staff.rotate())
+        save()
 elif page == pages[5]:
     n = st.slider("Linear search · input size",1,20000,1000)
     st.dataframe(list(benchmark(n)))
     st.write("100 trials per case. Average uses uniformly sampled hits. Best Θ(1), average and worst Θ(n). Auxiliary space Θ(1). Ω bounds from below, O from above and Θ from both sides.")
     st.info("Invariant · Before index i, the prefix contains no match. A mismatch extends that prefix by one. Exhaustion therefore proves absence.")
     st.plotly_chart(px.line([growth(i) for i in range(1,31)],x=list(range(1,31)),y=list(growth(1)),log_y=True,title='Growth models · theoretical units'))
+elif page == pages[6]:
+    st.caption("Fictional awards by average of recorded marks. Earlier records break ties.")
+    count = st.number_input("Available awards",1,500,2)
+    h = Heap(maximum=True)
+    for i,row in enumerate(db.marks):
+        scores = [x for x in row if x is not None]
+        if scores:
+            h.add((sum(scores)/len(scores),-i))
+    for rank in range(min(count,len(h))):
+        score,i = h.pop()
+        st.write(rank+1,db.students[-i].label(),round(score,2))
+elif page == pages[7]:
+    trees.show(ids,codes)
