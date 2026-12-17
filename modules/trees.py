@@ -1,4 +1,4 @@
-from components.records import show_diagram
+from components.displays import show_diagram
 import streamlit as st
 from time import perf_counter_ns
 from data_structures.trees import Tree, expression, evaluate, Search, BTree

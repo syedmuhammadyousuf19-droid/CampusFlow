@@ -1,5 +1,5 @@
-from components.navigation import sidebar, navigate, mobile_picker
-from components.records import table
+from components.menu import sidebar, navigate, mobile_picker
+from components.displays import table
 from data_structures.sequences import Ring
 from modules import explorer
 from modules import planning
@@ -149,27 +149,28 @@ if page == 0:
                 on_click=navigate,
                 args=(n,),
             )
-    left, right = st.columns([3, 2])
-    with left:
-        st.subheader("Enrollment by course")
-        if codes:
-            fig = px.bar(
-                x=codes,
-                y=[sum(r[1] == c for r in db.history) for c in codes],
-                labels={"x": "Course", "y": "Students"},
-                color_discrete_sequence=["#6864ed"],
-            )
-            st.plotly_chart(
-                fig.update_layout(
-                    height=300, margin=dict(t=12), bargap=0.45, barcornerradius=8
-                ).update_yaxes(
-                    tickformat="d", dtick=1 if len(db.students) < 12 else None
-                ),
-                config={"staticPlot": True},
-            )
-    with right:
-        st.subheader("Latest registrations")
-        table(d["history"][::-1][:6], ["Student", "Course"])
+    with st.container(key="enrollment"):
+        left, right = st.columns([3, 2])
+        with left:
+            st.subheader("Enrollment by course")
+            if codes:
+                fig = px.bar(
+                    x=codes,
+                    y=[sum(r[1] == c for r in db.history) for c in codes],
+                    labels={"x": "Course", "y": "Students"},
+                    color_discrete_sequence=["#6864ed"],
+                )
+                st.plotly_chart(
+                    fig.update_layout(
+                        height=300, margin=dict(t=12), bargap=0.45, barcornerradius=8
+                    ).update_yaxes(
+                        tickformat="d", dtick=1 if len(db.students) < 12 else None
+                    ),
+                    config={"staticPlot": True},
+                )
+        with right:
+            st.subheader("Latest registrations")
+            table(d["history"][::-1][:6], ["Student", "Course"])
     st.subheader("Service queue")
     table(d["tickets"], ["Student", "Request", "Priority"])
 elif page in (1, 2):

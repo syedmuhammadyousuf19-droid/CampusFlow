@@ -1,4 +1,4 @@
-from components.records import show_diagram
+from components.displays import show_diagram
 import streamlit as st
 import plotly.graph_objects as go
 from algorithms.graphs import Graph
@@ -77,9 +77,10 @@ def reset_routes():
 
 
 def routes():
-    left, right = st.columns(2)
-    start = left.selectbox("From", list(LOCATIONS), key="origin")
-    end = right.selectbox("To", list(LOCATIONS), 2, key="destination")
+    with st.container(key="endpoints"):
+        left, right = st.columns(2)
+        start = left.selectbox("From", list(LOCATIONS), key="origin")
+        end = right.selectbox("To", list(LOCATIONS), 2, key="destination")
     with st.container(horizontal=True, vertical_alignment="center"):
         mode = st.radio(
             "Plan",
@@ -88,7 +89,9 @@ def routes():
             key="route_mode",
             label_visibility="collapsed",
         )
-        st.button("Reset map", icon=":material/refresh:", on_click=reset_routes)
+    # Reserve space above the optional controls so the map is visible first.
+    output = st.container()
+    st.button("Reset map", icon=":material/refresh:", on_click=reset_routes)
     with st.expander("Path closures"):
         closed = st.multiselect(
             "Unavailable paths",
@@ -97,26 +100,27 @@ def routes():
             key="closed",
         )
     g = Graph(LOCATIONS, [e for i, e in enumerate(ROADS) if i not in closed])
-    if mode == "Shortest route":
-        minutes, path = g.shortest(start, end)
-        selected = list(zip(path, path[1:]))
-        if path:
-            st.success(f"**{minutes} min walk**  ·  " + " → ".join(path))
+    with output:
+        if mode == "Shortest route":
+            minutes, path = g.shortest(start, end)
+            selected = list(zip(path, path[1:]))
+            if path:
+                st.success(f"**{minutes} min walk**  ·  " + " → ".join(path))
+            else:
+                st.warning("No route available. Reopen a path or reset the map.")
         else:
-            st.warning("No route available. Reopen a path or reset the map.")
-    else:
-        forest = g.forest(mode)
-        selected = [(a, b) for a, b, w in forest]
-        st.info(
-            f"{mode} · Minimum network cost of {sum(w for a, b, w in forest)} walking minutes"
+            forest = g.forest(mode)
+            selected = [(a, b) for a, b, w in forest]
+            st.info(
+                f"{mode} · Minimum network cost of {sum(w for a, b, w in forest)} walking minutes"
+            )
+            if len(forest) < len(LOCATIONS) - 1:
+                st.warning("Disconnected campus · showing a spanning forest")
+        with st.container(horizontal_alignment="center"):
+            st.image(route_map(g, selected), width=740)
+        st.caption(
+            "Green shows the selected paths. Numbers are walking times in minutes. Map is schematic."
         )
-        if len(forest) < len(LOCATIONS) - 1:
-            st.warning("Disconnected campus · showing a spanning forest")
-    with st.container(horizontal_alignment="center"):
-        st.image(route_map(g, selected), width=740)
-    st.caption(
-        "Green shows the selected paths. Numbers are walking times in minutes. Map is schematic."
-    )
     with st.expander("Explore the graph algorithms"):
         st.write("BFS", " → ".join(g.bfs(start)))
         st.write("DFS", " → ".join(g.dfs(start)))

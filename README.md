@@ -15,7 +15,7 @@ From the repository root, use Python 3.11 and a fresh virtual environment.
 ```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 python -m pytest -q
 streamlit run app.py
 ```
@@ -69,7 +69,7 @@ This teaching application has no authentication, persistent database or multiuse
 
 ## Verification and report images
 
-Run `python -m pytest -q` from the root. See [local test results](documentation/tests.txt). GitHub Actions runs the same suite on pushes and pull requests when enabled. The invariant tests check tree ordering, height, coloring and page occupancy across randomized insert/delete sequences.
+Install requirements-dev.txt for the test suite. Run `python -m pytest -q` from the root. See [local test results](documentation/tests.txt). GitHub Actions runs the same suite on pushes and pull requests when enabled. The invariant tests check tree ordering, height, coloring and page occupancy across randomized insert/delete sequences.
 
 [Desktop dashboard](screenshots/dashboard.png) · [Mobile dashboard](screenshots/mobile.png) · [Mobile menu](screenshots/menu.png) · [Campus routes](screenshots/routes.png) · [Mobile routes](screenshots/mobile-routes.png) · [Compare trees](screenshots/tree.png)
 

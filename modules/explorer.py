@@ -1,4 +1,4 @@
-from components.records import show_diagram
+from components.displays import show_diagram
 from utils.tracing import trace as capture
 import inspect
 import json
