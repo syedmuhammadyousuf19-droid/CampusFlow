@@ -1,3 +1,4 @@
+from modules import planning
 from modules import results
 from data_structures.priority import Heap
 from data_structures.maps import Hash
@@ -23,6 +24,7 @@ pages = ['Dashboard','Student Management','Course Management','Registration Hist
          'Student Service Desk','Algorithm Performance Analyzer']
 pages += ['Scholarship Management','Tree comparison']
 pages += ['Result and Merit Management','University Document Search Engine']
+pages += ['Campus Route Planner','Course Prerequisite Planner','Memory Management Explorer']
 with st.sidebar:
     st.title("◈ CampusFlow")
     st.caption("SMIU   /   SOFTWARE ENGINEERING")
@@ -170,3 +172,9 @@ elif page == pages[8]:
     results.merit(db,d,ids,codes,save)
 elif page == pages[9]:
     results.documents()
+elif page == pages[10]:
+    planning.routes()
+elif page == pages[11]:
+    planning.prerequisites(codes)
+elif page == pages[12]:
+    planning.memory(db)
