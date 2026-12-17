@@ -123,3 +123,22 @@ def test_performance_results():
     assert app.error
     app.button(key="nav0").click().run()
     assert app.main.title[0].value == "Dashboard"
+
+
+def test_dashboard_counter_targets_follow_records():
+    import re
+
+    app = show(1)
+    app.main.text_input[0].set_value("S11")
+    app.main.text_input[1].set_value("Test Student")
+    click(app, "Add student")
+    app.button(key="nav0").click().run()
+    markup = next(
+        el.proto.body for el in app.get("html") if 'class="stats"' in el.proto.body
+    )
+    counts = re.findall(r'data-total="(\d+)">(\d+)</b>', markup)
+    snapshot = app.session_state.campus.snapshot()
+    expected = [
+        str(len(snapshot[k])) for k in ("students", "courses", "history", "tickets")
+    ]
+    assert counts == [(x, x) for x in expected]

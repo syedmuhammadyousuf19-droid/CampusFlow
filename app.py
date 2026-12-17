@@ -135,7 +135,7 @@ if page == 0:
         ("Open requests", "tickets", "#ef9744"),
     ]
     cards = "".join(
-        f'<div class="stat" style="--dot:{color};--tint:{color}19"><span><i></i>{label}</span><b>{len(d[k])}</b></div>'
+        f'<div class="stat" style="--dot:{color};--tint:{color}19"><span><i></i>{label}</span><b aria-label="{len(d[k])}" data-total="{len(d[k])}">{len(d[k])}</b></div>'
         for label, k, color in metrics
     )
     st.html('<div class="stats">' + cards + "</div>")

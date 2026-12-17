@@ -18,3 +18,64 @@
   }, true);
 })();
 </script>
+<script>
+(() => {
+  if (window.campusFlowMotion) return;
+  window.campusFlowMotion = true;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const started = new WeakSet();
+
+  function countUp(card) {
+    const counters = [...card.querySelectorAll("b[data-total]")];
+    let last = performance.now();
+    let elapsed = 0;
+    function update(now) {
+      if (!card.isConnected) return;
+      // A slow chart render should not skip multiple small counter steps.
+      elapsed += Math.min(80, Math.max(0, now - last));
+      last = now;
+      const progress = reduced.matches ? 1 : Math.min(1, elapsed / 1450);
+      counters.forEach(counter => {
+        const value = String(Math.floor(Number(counter.dataset.total) * progress));
+        if (counter.textContent !== value) counter.textContent = value;
+      });
+      if (progress < 1) requestAnimationFrame(update);
+    }
+    update(last);
+  }
+
+  // On phones the plot is often below the fold. Wait for its baseline to appear.
+  const visible = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.intersectionRatio < 0.78 && !(entry.isIntersecting && innerHeight < 360)) continue;
+      const bars = entry.target.querySelector(".barlayer");
+      if (bars) bars.classList.replace("waiting", "growing");
+      visible.unobserve(entry.target);
+    }
+  }, {threshold:[0, 0.78]});
+
+  function prepare() {
+    const cards = document.querySelector(".stats");
+    if (cards && !started.has(cards)) {
+      started.add(cards);
+      if (!reduced.matches) countUp(cards);
+    }
+    const bars = document.querySelector(".st-key-enrollment .barlayer");
+    if (bars && !started.has(bars)) {
+      const plot = bars.closest(".js-plotly-plot");
+      if (!plot) return;
+      started.add(bars);
+      if (!reduced.matches) {
+        bars.classList.add("waiting");
+        visible.observe(plot);
+      }
+    }
+  }
+
+  // Streamlit mounts the cards and Plotly chart independently on each visit.
+  new MutationObserver(changes => {
+    if (changes.some(c => [...c.addedNodes].some(n => n.nodeType === 1))) prepare();
+  }).observe(document.body, {childList:true,subtree:true});
+  prepare();
+})();
+</script>
