@@ -66,6 +66,8 @@ def test_guided_visualizer():
     assert "8" in app.main.code[1].value
     click(app, "Next step")
     assert app.main.slider[0].value == 2
+    click(app, "Previous step")
+    assert app.main.slider[0].value == 1
     click(app, "Reset demonstration")
     assert app.main.slider[0].value == 1
 
@@ -142,3 +144,17 @@ def test_dashboard_counter_targets_follow_records():
         str(len(snapshot[k])) for k in ("students", "courses", "history", "tickets")
     ]
     assert counts == [(x, x) for x in expected]
+
+
+def test_graph_operations_stay_with_graph_mode():
+    app = show(13)
+    app.main.selectbox[1].set_value("Graph").run()
+    app.checkbox[0].set_value(True).run()
+    app.main.selectbox[-1].set_value("topo").run()
+    click(app, "Topo")
+    assert not app.error
+    app.checkbox[0].set_value(False).run()
+    assert not app.error
+    app.main.selectbox[-1].set_value("forest").run()
+    click(app, "Forest")
+    assert not app.error

@@ -5,7 +5,8 @@ from data_structures.trees import Tree, expression, evaluate, Search, BTree
 from visualizations.nodes import diagram
 
 
-def show(ids, codes):
+@st.fragment
+def compare_trees(ids):
     kinds = ["BST", "AVL", "Splay", "RB", "(2,4)", "B-tree"]
     kind = st.selectbox("Search tree · RB denotes red-black", kinds)
     seed = st.text_input("Initial keys · space separated", " ".join(ids))
@@ -70,6 +71,10 @@ def show(ids, codes):
                     st.caption("No rotations or page repairs.")
     st.caption("Same keys and operations · single run including insertion and repairs")
     st.dataframe(rows)
+
+
+def show(ids, codes):
+    compare_trees(ids)
     st.subheader("Department hierarchy")
     root = Tree(
         "SMIU",
@@ -81,6 +86,11 @@ def show(ids, codes):
         st.dataframe(
             [dict(event=e, node=n, depth=d) for e, n, d in root.tour()], hide_index=True
         )
+    calculator()
+
+
+@st.fragment
+def calculator():
     st.subheader("Expression calculator")
     text = st.text_input("Arithmetic expression", "(12+8)*3", max_chars=100)
     try:

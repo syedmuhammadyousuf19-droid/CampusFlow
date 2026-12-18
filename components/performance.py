@@ -25,6 +25,7 @@ def measurements(rows, labels, key):
         st.html('<div class="measurements">' + "".join(cards) + "</div>")
 
 
+@st.fragment
 def compare():
     st.subheader("Sorting comparison")
     try:

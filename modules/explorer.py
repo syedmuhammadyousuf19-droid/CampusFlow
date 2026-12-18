@@ -322,6 +322,9 @@ def guided(name, fn, examples, allowed, prefix):
     if not allowed:
         return args, []
     key = prefix + "history"
+    # A topological sort cannot be replayed on an undirected graph.
+    if fn is g.Graph:
+        key += ":directed" if args[2] else ":undirected"
     ops = st.session_state.setdefault(key, [])
     st.caption(
         "Choose an operation, enter its values and apply it. Each operation builds on the last."
@@ -462,28 +465,7 @@ def show():
             st.write("Load", obj.load, [bucket.a for bucket in obj.a])
         rows = trace(name, args, ops, seed)
         if rows:
-            st.subheader("Step through the code")
-            key = prefix + "event"
-            signature = repr((args, ops))
-            if st.session_state.get(prefix + "last") != signature:
-                st.session_state[prefix + "last"] = signature
-                st.session_state[key] = 1
-            with st.container(horizontal=True):
-                if st.button(
-                    "Previous step", disabled=st.session_state.get(key, 1) <= 1
-                ):
-                    st.session_state[key] -= 1
-                if st.button(
-                    "Next step", disabled=st.session_state.get(key, 1) >= len(rows)
-                ):
-                    st.session_state[key] += 1
-            i = st.slider(
-                "Execution event · first 350 events", 1, max(2, len(rows)), key=key
-            )
-            row = rows[min(i, len(rows)) - 1]
-            st.code(row["stack"] + "\n" + row["source"] + "\n" + row["variables"])
-            with st.expander("All trace events"):
-                st.dataframe(rows)
+            playback(rows, prefix, repr((args, ops)))
     except (
         ValueError,
         TypeError,
@@ -494,3 +476,33 @@ def show():
         AttributeError,
     ) as e:
         st.error(str(e) or "Check the selected position and input values.")
+
+
+def move_step(key, change):
+    st.session_state[key] = st.session_state.get(key, 1) + change
+
+
+@st.fragment
+def playback(rows, prefix, signature):
+    """Stepping reuses the trace, without rerunning the student's algorithm."""
+    st.subheader("Step through the code")
+    key = prefix + "event"
+    if st.session_state.get(prefix + "last") != signature:
+        st.session_state[prefix + "last"] = signature
+        st.session_state[key] = 1
+    current = st.session_state.get(key, 1)
+    with st.container(horizontal=True):
+        st.button(
+            "Previous step", disabled=current <= 1, on_click=move_step, args=(key, -1)
+        )
+        st.button(
+            "Next step",
+            disabled=current >= len(rows),
+            on_click=move_step,
+            args=(key, 1),
+        )
+    i = st.slider("Execution event · first 350 events", 1, max(2, len(rows)), key=key)
+    row = rows[min(i, len(rows)) - 1]
+    st.code(row["stack"] + "\n" + row["source"] + "\n" + row["variables"])
+    with st.expander("All trace events"):
+        st.dataframe(rows)

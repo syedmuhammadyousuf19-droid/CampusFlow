@@ -76,6 +76,7 @@ def reset_routes():
         st.session_state.pop(key, None)
 
 
+@st.fragment
 def routes():
     with st.container(key="endpoints"):
         left, right = st.columns(2)
@@ -129,6 +130,7 @@ def routes():
         st.write(list(g.edges()), g.lists(), g.adj, g.matrix())
 
 
+@st.fragment
 def prerequisites(codes):
     if not codes:
         st.info("Add courses first")

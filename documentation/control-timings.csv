@@ -1,0 +1,331 @@
+page,control,action,rerun_ms
+Dashboard,Students,shortcut,92.45
+Dashboard,Dashboard,sidebar,87.98
+Dashboard,Courses,shortcut,54.67
+Dashboard,Dashboard,sidebar,86.84
+Dashboard,Campus routes,shortcut,66.32
+Dashboard,Dashboard,sidebar,100.85
+Students,Students,sidebar,59.61
+Students,Add student,press,61.38
+Students,Choose a student,T01,44.35
+Students,View record,press,51.12
+Students,Save changes,press,352.23
+Students,Choose a student,T01,46.05
+Students,Delete student,press,169.32
+Students,Cancel,press,60.67
+Students,Delete student,press,88.29
+Students,Confirm delete student,press,74.99
+Students,Undo,press,51.71
+Students,Redo,press,77.63
+Courses,Courses,sidebar,90.7
+Courses,Add course,press,92.92
+Courses,Choose a course,T02,78.52
+Courses,View record,press,97.49
+Courses,Save changes,press,85.28
+Courses,Choose a course,T02,65.58
+Courses,Delete course,press,81.35
+Courses,Cancel,press,138.94
+Courses,Delete course,press,102.66
+Courses,Confirm delete course,press,90.87
+Courses,Undo,press,239.05
+Courses,Redo,press,89.5
+Courses,Campus JSON,upload,66.18
+Courses,Replace records,press,263.99
+Registrations,Registrations,sidebar,55.33
+Registrations,Student,S02,51.15
+Registrations,Course,SE202,45.6
+Registrations,Register,press,50.57
+Registrations,Withdraw,press,53.21
+Registrations,Cancel,press,47.0
+Registrations,Withdraw,press,61.07
+Registrations,Confirm withdraw,press,47.91
+Results & merit,Results & merit,sidebar,45.88
+Results & merit,Student,S02,50.68
+Results & merit,Course,SE202,53.06
+Results & merit,Save mark,press,85.82
+Results & merit,Rank by average,bubble,56.58
+Results & merit,Rank by average,selection,163.67
+Results & merit,Rank by average,insertion,49.65
+Results & merit,Rank by average,merge,54.51
+Results & merit,Rank by average,quick,44.74
+Results & merit,Rank by average,random quick,55.66
+Results & merit,Rank by average,heap,54.98
+Results & merit,Find rank by Quickselect,second,64.02
+Scholarships,Scholarships,sidebar,48.02
+Scholarships,Available awards,three,49.72
+Prerequisites,Prerequisites,sidebar,68.97
+Prerequisites,Prerequisite → course,change,67.99
+Service desk,Service desk,sidebar,44.33
+Service desk,Student,S01,50.01
+Service desk,Priority · 1 is most urgent,priority,54.99
+Service desk,Join queue,press,58.18
+Service desk,Serve next · FIFO,press,80.47
+Service desk,Serve most urgent,press,79.38
+Campus routes,Campus routes,sidebar,164.43
+Campus routes,From,Gate,221.91
+Campus routes,From,Library,48.19
+Campus routes,From,Engineering,51.12
+Campus routes,From,Cafe,51.27
+Campus routes,From,Auditorium,48.38
+Campus routes,From,Garden,43.2
+Campus routes,To,Gate,48.61
+Campus routes,To,Library,50.44
+Campus routes,To,Engineering,57.39
+Campus routes,To,Cafe,65.05
+Campus routes,To,Auditorium,64.93
+Campus routes,To,Garden,56.56
+Campus routes,Unavailable paths,close road,49.52
+Campus routes,Plan,Shortest route,76.23
+Campus routes,Plan,Prim,51.18
+Campus routes,Plan,Kruskal,62.67
+Campus routes,Reset map,press,56.67
+Documents,Documents,sidebar,59.82
+Documents,Substring search,boyer,216.6
+Documents,Substring search,kmp,90.84
+Documents,Substring search,brute,57.08
+Compare trees,Compare trees,sidebar,79.05
+Compare trees,Search tree · RB denotes red-black,BST,79.77
+Compare trees,Search tree · RB denotes red-black,AVL,82.02
+Compare trees,Search tree · RB denotes red-black,Splay,120.55
+Compare trees,Search tree · RB denotes red-black,RB,63.63
+Compare trees,Search tree · RB denotes red-black,"(2,4)",108.0
+Compare trees,Search tree · RB denotes red-black,B-tree,76.58
+Compare trees,Insert,press,229.93
+Compare trees,Find,press,156.9
+Compare trees,Delete,press,64.31
+Compare trees,Reset operations,press,56.95
+Performance,Performance,sidebar,123.28
+Performance,Linear search · input size,20000,155.53
+Performance,Linear search · input size,1000,54.07
+Memory,Memory,sidebar,111.32
+Memory,Allocated integers,allocate,95.42
+Memory,Allocate and collect,press,113.07
+Memory,Frames,frames,184.49
+Memory,Eviction,LRU,69.34
+Memory,Eviction,LFU,69.18
+Memory,Eviction,FIFO,75.55
+Textbook guide,Textbook guide,sidebar,66.52
+Textbook guide,Chapter,1,53.88
+Textbook guide,Chapter,2,63.24
+Textbook guide,Chapter,3,56.47
+Textbook guide,Chapter,4,42.74
+Textbook guide,Chapter,5,39.51
+Textbook guide,Chapter,6,41.43
+Textbook guide,Chapter,7,52.99
+Textbook guide,Chapter,8,56.61
+Textbook guide,Chapter,9,48.08
+Textbook guide,Chapter,10,44.43
+Textbook guide,Chapter,11,176.86
+Textbook guide,Chapter,12,48.59
+Textbook guide,Chapter,13,66.9
+Textbook guide,Chapter,14,61.48
+Textbook guide,Chapter,15,65.38
+Visualizer,Visualizer,sidebar,153.65
+Visualizer,Append,press,115.66
+Visualizer,Next step,press,300.84
+Visualizer,Previous step,press,79.85
+Visualizer,Undo step,press,81.81
+Visualizer,Reset demonstration,press,108.08
+Visualizer,Advanced JSON input,True,74.28
+Visualizer,Advanced JSON input,False,81.92
+Visualizer,Choose an implementation,Copy semantics,66.13
+Visualizer,Choose an implementation,Linear search,84.72
+Visualizer,Choose an implementation,Factorial,59.5
+Visualizer,Choose an implementation,Iterative factorial,60.71
+Visualizer,Choose an implementation,Binary search,66.31
+Visualizer,Choose an implementation,Binary sum,75.49
+Visualizer,Choose an implementation,Permutations,73.56
+Visualizer,Choose an implementation,Directory traversal,76.94
+Visualizer,Choose an implementation,Fixed array,68.47
+Visualizer,Operation,set,73.5
+Visualizer,Set,Fixed array set,165.36
+Visualizer,Operation,get,186.72
+Visualizer,Get,Fixed array get,56.58
+Visualizer,Choose an implementation,Compact array,71.04
+Visualizer,Choose an implementation,Dynamic array,77.27
+Visualizer,Operation,append,53.34
+Visualizer,Append,Dynamic array append,77.89
+Visualizer,Operation,insert,75.44
+Visualizer,Insert,Dynamic array insert,61.71
+Visualizer,Operation,find,56.57
+Visualizer,Search,Dynamic array find,66.06
+Visualizer,Operation,pop,65.28
+Visualizer,Pop,Dynamic array pop,64.12
+Visualizer,Choose an implementation,Caesar cipher,65.37
+Visualizer,Choose an implementation,Stack,57.54
+Visualizer,Operation,push,54.74
+Visualizer,Push,Stack push,64.4
+Visualizer,Operation,top,162.08
+Visualizer,Top,Stack top,58.99
+Visualizer,Operation,pop,60.74
+Visualizer,Pop,Stack pop,60.07
+Visualizer,Choose an implementation,Circular queue and deque,56.78
+Visualizer,Operation,enqueue,62.49
+Visualizer,Enqueue,Circular queue and deque enqueue,63.09
+Visualizer,Operation,dequeue,64.57
+Visualizer,Dequeue,Circular queue and deque dequeue,78.48
+Visualizer,Choose an implementation,tags,64.24
+Visualizer,Choose an implementation,balanced,56.64
+Visualizer,Choose an implementation,reverse,175.06
+Visualizer,Choose an implementation,Linked stack and queue,178.51
+Visualizer,Operation,push,59.02
+Visualizer,Push,Linked stack and queue push,67.09
+Visualizer,Operation,enqueue,68.8
+Visualizer,Enqueue,Linked stack and queue enqueue,77.52
+Visualizer,Operation,pop,77.83
+Visualizer,Pop,Linked stack and queue pop,72.47
+Visualizer,Operation,dequeue,76.68
+Visualizer,Dequeue,Linked stack and queue dequeue,83.76
+Visualizer,Choose an implementation,Round robin,82.91
+Visualizer,Operation,add,131.33
+Visualizer,Add,Round robin add,209.69
+Visualizer,Operation,rotate,102.0
+Visualizer,Rotate,Round robin rotate,69.49
+Visualizer,Operation,remove,94.41
+Visualizer,Remove,Round robin remove,131.58
+Visualizer,Choose an implementation,Positional list and linked deque,295.05
+Visualizer,Operation,append,157.83
+Visualizer,Append,Positional list and linked deque append,210.1
+Visualizer,Operation,prepend,335.72
+Visualizer,Prepend,Positional list and linked deque prepend,495.6
+Visualizer,Operation,access,314.14
+Visualizer,Access,Positional list and linked deque access,670.88
+Visualizer,Operation,sort,190.92
+Visualizer,Sort,Positional list and linked deque sort,130.91
+Visualizer,Operation,pop,210.83
+Visualizer,Pop,Positional list and linked deque pop,179.9
+Visualizer,Choose an implementation,Array binary tree,85.74
+Visualizer,Choose an implementation,Expression tree,68.03
+Visualizer,Choose an implementation,List priority queue,66.29
+Visualizer,Operation,add,72.48
+Visualizer,Add,List priority queue add,259.48
+Visualizer,Operation,pop,409.45
+Visualizer,Pop,List priority queue pop,200.65
+Visualizer,Choose an implementation,Heap and locators,512.49
+Visualizer,Operation,add,384.83
+Visualizer,Add,Heap and locators add,335.88
+Visualizer,Operation,change,169.89
+Visualizer,Change,Heap and locators change,213.4
+Visualizer,Operation,pop,171.15
+Visualizer,Pop,Heap and locators pop,124.87
+Visualizer,Choose an implementation,Pairs,300.76
+Visualizer,Operation,put,115.51
+Visualizer,Put,Pairs put,203.41
+Visualizer,Operation,get,258.68
+Visualizer,Get,Pairs get,203.66
+Visualizer,Operation,delete,125.03
+Visualizer,Delete,Pairs delete,107.44
+Visualizer,Choose an implementation,Hash,90.65
+Visualizer,Operation,put,101.37
+Visualizer,Put,Hash put,91.19
+Visualizer,Operation,get,111.41
+Visualizer,Get,Hash get,120.22
+Visualizer,Operation,delete,113.54
+Visualizer,Delete,Hash delete,251.64
+Visualizer,Choose an implementation,Skip,144.96
+Visualizer,Operation,put,146.91
+Visualizer,Put,Skip put,86.18
+Visualizer,Operation,get,79.75
+Visualizer,Get,Skip get,85.68
+Visualizer,Operation,delete,142.27
+Visualizer,Delete,Skip delete,93.64
+Visualizer,Choose an implementation,"Set, bag and multimap",121.84
+Visualizer,Operation,add,102.85
+Visualizer,Add,"Set, bag and multimap add",70.42
+Visualizer,Operation,remove,88.89
+Visualizer,Remove,"Set, bag and multimap remove",241.85
+Visualizer,Choose an implementation,BST,87.36
+Visualizer,Operation,insert,78.2
+Visualizer,Insert,BST insert,67.68
+Visualizer,Operation,find,64.48
+Visualizer,Search,BST find,68.26
+Visualizer,Operation,delete,106.29
+Visualizer,Delete,BST delete,79.4
+Visualizer,Choose an implementation,AVL,76.35
+Visualizer,Operation,insert,80.05
+Visualizer,Insert,AVL insert,89.89
+Visualizer,Operation,find,238.6
+Visualizer,Search,AVL find,75.03
+Visualizer,Operation,delete,65.65
+Visualizer,Delete,AVL delete,69.49
+Visualizer,Choose an implementation,RB,70.37
+Visualizer,Operation,insert,87.88
+Visualizer,Insert,RB insert,75.54
+Visualizer,Operation,find,93.47
+Visualizer,Search,RB find,93.43
+Visualizer,Operation,delete,104.79
+Visualizer,Delete,RB delete,100.96
+Visualizer,Choose an implementation,Splay,190.41
+Visualizer,Operation,insert,97.35
+Visualizer,Insert,Splay insert,90.7
+Visualizer,Operation,find,77.33
+Visualizer,Search,Splay find,68.18
+Visualizer,Operation,delete,71.76
+Visualizer,Delete,Splay delete,79.54
+Visualizer,Choose an implementation,Multiway,97.5
+Visualizer,Operation,insert,81.87
+Visualizer,Insert,Multiway insert,193.28
+Visualizer,Operation,find,88.31
+Visualizer,Search,Multiway find,90.31
+Visualizer,Operation,delete,87.82
+Visualizer,Delete,Multiway delete,85.82
+Visualizer,Choose an implementation,bubble sort,74.53
+Visualizer,Choose an implementation,selection sort,88.78
+Visualizer,Choose an implementation,insertion sort,82.65
+Visualizer,Choose an implementation,merge sort,76.92
+Visualizer,Choose an implementation,quick sort,73.04
+Visualizer,Choose an implementation,random quick sort,51.06
+Visualizer,Choose an implementation,heap sort,54.77
+Visualizer,Choose an implementation,bucket sort,55.2
+Visualizer,Choose an implementation,radix sort,83.27
+Visualizer,Choose an implementation,Quickselect,95.57
+Visualizer,Choose an implementation,brute,215.02
+Visualizer,Choose an implementation,boyer,65.0
+Visualizer,Choose an implementation,kmp,99.75
+Visualizer,Choose an implementation,Alignment,68.84
+Visualizer,Choose an implementation,Matrix chain,100.63
+Visualizer,Choose an implementation,Huffman,89.24
+Visualizer,Choose an implementation,Decode,72.51
+Visualizer,Choose an implementation,Trie,54.88
+Visualizer,Operation,add,51.41
+Visualizer,Add,Trie add,58.26
+Visualizer,Operation,complete,61.35
+Visualizer,Complete,Trie complete,67.53
+Visualizer,Operation,compress,79.86
+Visualizer,Compress,Trie compress,106.02
+Visualizer,Choose an implementation,Suffix trie,55.58
+Visualizer,Choose an implementation,Inverted index,186.37
+Visualizer,Choose an implementation,Graph,76.33
+Visualizer,Operation,add,92.03
+Visualizer,Add,Graph add,78.06
+Visualizer,Operation,remove,75.59
+Visualizer,Remove,Graph remove,69.26
+Visualizer,Operation,bfs,68.92
+Visualizer,Bfs,Graph bfs,73.23
+Visualizer,Operation,dfs,80.06
+Visualizer,Dfs,Graph dfs,83.94
+Visualizer,Operation,closure,76.86
+Visualizer,Closure,Graph closure,148.74
+Visualizer,Operation,topo,58.97
+Visualizer,Directed,directed,63.81
+Visualizer,Topo,Graph topo,80.67
+Visualizer,Operation,cycle,63.64
+Visualizer,Cycle,Graph cycle,63.88
+Visualizer,Operation,shortest,66.2
+Visualizer,Shortest,Graph shortest,62.0
+Visualizer,Operation,forest,68.67
+Visualizer,Directed,undirected,69.6
+Visualizer,Forest,Graph forest,64.57
+Visualizer,Operation,matrix,186.43
+Visualizer,Matrix,Graph matrix,74.55
+Visualizer,Operation,lists,75.17
+Visualizer,Lists,Graph lists,80.88
+Visualizer,Operation,edges,74.89
+Visualizer,Edges,Graph edges,87.9
+Visualizer,Choose an implementation,Disjoint sets,76.42
+Visualizer,Operation,union,171.12
+Visualizer,Union,Disjoint sets union,111.17
+Visualizer,Operation,find,102.26
+Visualizer,Search,Disjoint sets find,62.24
+Visualizer,Choose an implementation,Cache,48.9
+Visualizer,Choose an implementation,External merge,233.7

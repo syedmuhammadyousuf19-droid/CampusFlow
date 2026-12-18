@@ -57,6 +57,7 @@ def merit(db, d, ids, codes, save, student_label, course_label):
         st.success(f"{ids[i]} · {-v:.2f}")
 
 
+@st.fragment
 def documents():
     docs = {
         "Registrar bulletin": "Registration for spring courses opens on Monday.",

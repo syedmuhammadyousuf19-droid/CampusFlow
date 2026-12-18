@@ -54,11 +54,13 @@ with st.sidebar:
         ):
             db.restore(True)
             changed("Change reapplied.")
+    d = db.snapshot()
     st.download_button(
         "Export session",
-        json.dumps(db.snapshot()),
+        json.dumps(d),
         "campus.json",
         mime="application/json",
+        on_click="ignore",
         icon=":material/download:",
         width="stretch",
     )
@@ -74,7 +76,6 @@ with st.sidebar:
                 st.error(str(e))
     st.caption("Demo data resets on reload. Export to keep your changes.")
 
-d = db.snapshot()
 ids = [s.code for s in db.students]
 codes = [c.code for c in db.courses]
 revision = state.get("revision", 0)
@@ -125,6 +126,52 @@ def confirm(action, label, warning):
             state.pop("confirm")
             st.rerun()
         return st.button("Confirm " + label.lower(), type="primary")
+
+
+@st.cache_data(show_spinner=False)
+def growth_chart():
+    st.subheader("Growth models")
+    st.plotly_chart(
+        px.line(
+            [growth(i) for i in range(1, 31)],
+            x=list(range(1, 31)),
+            y=list(growth(1)),
+            log_y=True,
+            labels={"x": "Input size", "value": "Theoretical units"},
+        ).update_layout(legend_orientation="h", margin=dict(l=5, r=5, t=10)),
+        config={"displayModeBar": False, "scrollZoom": False, "staticPlot": True},
+    )
+
+
+@st.fragment
+def search_trials():
+    n = st.slider("Linear search · input size", 1, 20000, 1000)
+    measurements(
+        list(benchmark(n)),
+        {"case": "Case", "comparisons": "Comparisons", "mean_ns": "Mean time (ns)"},
+        "linear",
+    )
+    st.write(
+        "100 trials per case. Average uses uniformly sampled hits. Best Θ(1), average and worst Θ(n). Auxiliary space Θ(1). Ω bounds from below, O from above and Θ from both sides."
+    )
+    st.info(
+        "Invariant · Before index i, the prefix contains no match. A mismatch extends that prefix by one. Exhaustion therefore proves absence."
+    )
+
+
+@st.fragment
+def chapter_summary(coverage):
+    chapter = st.selectbox(
+        "Chapter", range(1, 16), format_func=lambda n: f"Chapter {n}"
+    )
+    for line in coverage.splitlines():
+        if line.startswith(f"| {chapter}."):
+            section, concept, source, feature, status = line.strip("|").split("|")
+            with st.container(border=True):
+                st.subheader(feature.strip())
+                st.write(concept.strip())
+                st.caption(f"Sections {section.strip()} · {source.strip()}")
+                st.caption(status.strip())
 
 
 if page == 0:
@@ -298,29 +345,9 @@ elif page == 4:
             save("Urgent request assigned to " + state.staff.rotate() + ".")
 elif page == 5:
     compare()
-    n = st.slider("Linear search · input size", 1, 20000, 1000)
-    measurements(
-        list(benchmark(n)),
-        {"case": "Case", "comparisons": "Comparisons", "mean_ns": "Mean time (ns)"},
-        "linear",
-    )
-    st.write(
-        "100 trials per case. Average uses uniformly sampled hits. Best Θ(1), average and worst Θ(n). Auxiliary space Θ(1). Ω bounds from below, O from above and Θ from both sides."
-    )
-    st.info(
-        "Invariant · Before index i, the prefix contains no match. A mismatch extends that prefix by one. Exhaustion therefore proves absence."
-    )
-    st.subheader("Growth models")
-    st.plotly_chart(
-        px.line(
-            [growth(i) for i in range(1, 31)],
-            x=list(range(1, 31)),
-            y=list(growth(1)),
-            log_y=True,
-            labels={"x": "Input size", "value": "Theoretical units"},
-        ).update_layout(legend_orientation="h", margin=dict(l=5, r=5, t=10)),
-        config={"displayModeBar": False, "scrollZoom": False, "staticPlot": True},
-    )
+    search_trials()
+    growth_chart()
+
 elif page == 6:
     st.caption(
         "Fictional awards by average of recorded marks. Earlier records break ties."
@@ -351,18 +378,8 @@ elif page == 12:
 elif page == 13:
     explorer.show()
 elif page == 14:
-    chapter = st.selectbox(
-        "Chapter", range(1, 16), format_func=lambda n: f"Chapter {n}"
-    )
     coverage = Path("COVERAGE.md").read_text()
-    for line in coverage.splitlines():
-        if line.startswith(f"| {chapter}."):
-            section, concept, source, feature, status = line.strip("|").split("|")
-            with st.container(border=True):
-                st.subheader(feature.strip())
-                st.write(concept.strip())
-                st.caption(f"Sections {section.strip()} · {source.strip()}")
-                st.caption(status.strip())
+    chapter_summary(coverage)
     with st.expander("Full chapter matrix"):
         st.markdown(coverage)
     with st.expander("Theory and complexity notes"):
