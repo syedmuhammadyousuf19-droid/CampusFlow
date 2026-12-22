@@ -13,6 +13,7 @@ from pathlib import Path
 import streamlit as st
 import plotly.express as px
 from modules.state import Campus
+from modules.cloud import controls
 from data_structures.sequences import Circle
 from algorithms.basics import growth, benchmark
 
@@ -26,6 +27,7 @@ st.html(Path("assets/navigation.html"), unsafe_allow_javascript=True)
 state = st.session_state
 if "campus" not in state:
     state.campus = Campus()
+if "staff" not in state:
     state.staff = Circle()
     for name in ["Aisha", "Kamran", "Nadia"]:
         state.staff.add(name)
@@ -40,6 +42,14 @@ def changed(message, highlight=None):
     st.rerun()
 
 
+def restore(forward):
+    try:
+        db.restore(forward)
+    except ValueError as exc:
+        st.error(str(exc))
+        st.stop()
+
+
 with st.sidebar:
     page, (group, title) = sidebar()
     st.caption("SESSION TOOLS")
@@ -47,12 +57,12 @@ with st.sidebar:
         if st.button(
             "Undo", icon=":material/undo:", disabled=not db.undo, width="stretch"
         ):
-            db.restore()
+            restore(False)
             changed("Last change undone.")
         if st.button(
             "Redo", icon=":material/redo:", disabled=not db.redo, width="stretch"
         ):
-            db.restore(True)
+            restore(True)
             changed("Change reapplied.")
     d = db.snapshot()
     st.download_button(
@@ -74,7 +84,7 @@ with st.sidebar:
                 changed("Campus records imported.")
             except (ValueError, RecursionError) as e:
                 st.error(str(e))
-    st.caption("Demo data resets on reload. Export to keep your changes.")
+    controls(db)
 
 ids = [s.code for s in db.students]
 codes = [c.code for c in db.courses]
@@ -98,6 +108,10 @@ def cancel_confirmation():
 mobile_picker()
 st.html(f'<div class="cf-path">CampusFlow <span>/</span> {group}</div>')
 st.title(title)
+if db.store and db.store.role == "viewer":
+    st.info("Teacher view · saved records are read-only.")
+elif not db.store and page in (1, 2, 15):
+    st.caption("Session only · Use Export session before a reload.")
 highlight = state.pop("highlight", None)
 if "notice" in state:
     message = state.pop("notice")
@@ -199,6 +213,17 @@ if page == 0:
                 on_click=navigate,
                 args=(n,),
             )
+    if d["vouchers"]:
+        from modules.fees import balance
+
+        due = sum(balance(v) for v in d["vouchers"])
+        paid = sum(x for v in d["vouchers"] for _, x in v["payments"])
+        st.subheader("Semester fees")
+        st.progress(
+            paid / (paid + due or 1),
+            text=f"Rs. {paid:,} collected · Rs. {due:,} outstanding",
+        )
+        st.button("Fees & vouchers", key="open15", on_click=navigate, args=(15,))
     with st.container(key="enrollment"):
         left, right = st.columns([3, 2])
         with left:
@@ -287,7 +312,9 @@ elif page in (1, 2):
                     save(f"{noun.title()} {key} updated successfully.")
                 else:
                     st.error("Name cannot be empty.")
-            if confirm(
+            if student and any(v["student"] == key for v in d["vouchers"]):
+                st.info("This student has a fee history and cannot be deleted.")
+            elif confirm(
                 (k, key),
                 "Delete " + noun,
                 f"Delete {key}, its marks and related registrations"
@@ -424,3 +451,8 @@ elif page == 14:
         st.markdown(coverage)
     with st.expander("Theory and complexity notes"):
         st.markdown(Path("documentation/THEORY.md").read_text())
+
+elif page == 15:
+    from modules.finance import show
+
+    show(d, save, student_label)

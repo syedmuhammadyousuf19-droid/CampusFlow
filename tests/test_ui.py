@@ -16,7 +16,7 @@ def click(app, label):
 
 def test_pages():
     app = show(0)
-    for i in range(15):
+    for i in range(16):
         app.button(key=f"nav{i}").click().run()
         assert not app.exception, i
         assert app.session_state.current == i
@@ -44,9 +44,9 @@ def test_round_trip(page, noun, code):
     assert app.warning
     click(app, "Confirm delete " + noun)
     assert "deleted" in app.success[0].value
-    app.sidebar.button[15].click().run()
+    next(b for b in app.sidebar.button if b.label == "Undo").click().run()
     assert "undone" in app.success[0].value
-    app.sidebar.button[16].click().run()
+    next(b for b in app.sidebar.button if b.label == "Redo").click().run()
     assert "reapplied" in app.success[0].value
 
 
@@ -182,3 +182,19 @@ def test_scholarship_selection():
     app.main.number_input[0].set_value(4).run()
     assert any("4 of 6 eligible" in h.value for h in app.subheader)
     assert any("92.75%" in m.value for m in app.markdown)
+
+
+def test_fee_workflow():
+    app = show(15)
+    app.number_input(key="discount_S04_3").set_value(25).run()
+    click(app, "Generate voucher")
+    assert len(app.session_state.campus.vouchers) == 1
+    assert not any(b.label == "Generate voucher" for b in app.main.button)
+    app.main.radio[0].set_value("Ledger").run()
+    click(app, "Queue payment")
+    click(app, "Process oldest payment")
+    assert app.session_state.campus.vouchers[0]["payments"][0][1] == 53750
+    app.main.radio[0].set_value("Student profile").run()
+    assert not app.exception
+    app.button(key="nav0").click().run()
+    assert not app.exception

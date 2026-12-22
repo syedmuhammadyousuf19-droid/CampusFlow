@@ -8,6 +8,7 @@ GROUPS = {
         (3, "Registrations", "how_to_reg"),
         (8, "Results & merit", "leaderboard"),
         (6, "Scholarships", "workspace_premium"),
+        (15, "Fees & vouchers", "receipt_long"),
         (11, "Prerequisites", "account_tree"),
     ],
     "Campus services": [

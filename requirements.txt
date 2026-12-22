@@ -2,3 +2,5 @@
 # Community Cloud runtime only. For the UI tests and control benchmark use requirements-dev.txt.
 streamlit==1.68.0
 plotly==7.2.0
+reportlab==4.4.10
+requests>=2.32.4,<3

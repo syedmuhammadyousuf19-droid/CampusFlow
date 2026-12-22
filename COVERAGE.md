@@ -38,6 +38,14 @@ Goodrich, Tamassia and Goldwasser, *Data Structures and Algorithms in Python*, W
 | 15.1–15.2 | Allocation reserves objects. Cyclic collection finds unreachable references. Cache policies evict by arrival, recency or frequency. | algorithms/memory.py | Python measurements and simulated page requests | Implemented · test_fourth.py |
 | 15.3 | Bounded pages maintain uniform leaf depth by splitting, borrowing and merging. | data_structures/trees.py | In-memory (a,b) tree and academic B-tree index | Implemented · test_second.py |
 | 15.4 | Sorted runs spill to temporary files. A heap merges one current item per run. | algorithms/memory.py | External sorting demonstration | Implemented · test_fourth.py |
+| 5.3 | Dynamic storage for vouchers | modules/fees.py | Voucher register | Implemented · test_fees.py |
+| 6.1–6.2 | A stack reverses changes and a circular queue serves requests in arrival order. | modules/state.py, modules/fees.py | Payment processing and undo | Implemented · test_fees.py |
+| 7.4 | A positional list links payments grouped by voucher. | modules/fees.py | Payment history | Implemented · test_fees.py |
+| 9.3 | The min-heap root gives the earliest unpaid due date. | modules/fees.py | Collection priority | Implemented · test_fees.py |
+| 10.2 | A custom hash table maps voucher IDs to records. | modules/fees.py | Voucher selection | Implemented · test_fees.py |
+| 11.3 | An AVL tree orders open balances by negative amount and voucher ID. | modules/fees.py | Highest balance first | Implemented · test_fees.py |
+| 12.1 | Merge sort orders due dates. | modules/fees.py | Ledger ordering | Implemented · test_fees.py |
+| 15.3 | A B-tree indexes semester and voucher pairs in memory. | modules/fees.py | Semester listing | Implemented · test_fees.py |
 
 ## Scope
 

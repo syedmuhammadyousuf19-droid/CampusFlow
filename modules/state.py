@@ -1,3 +1,4 @@
+from modules.fees import validate_fees
 from abc import ABC, abstractmethod
 from copy import copy, deepcopy
 from dataclasses import dataclass
@@ -43,14 +44,16 @@ def validate(d):
 
     check(
         isinstance(d, dict)
-        and set(d) == set("students courses marks history tickets".split())
+        and set(d) - {"vouchers", "queue"}
+        == set("students courses marks history tickets".split())
     )
     check(
         all(
             type(rows) == list
             and len(rows) <= 500
             and all(type(r) == list for r in rows)
-            for rows in d.values()
+            for key, rows in d.items()
+            if key not in ("vouchers", "queue")
         )
     )
 
@@ -61,6 +64,7 @@ def validate(d):
         check(all(len(r) == 2 and all(map(string, r)) for r in d[k]))
         check(len({r[0] for r in d[k]}) == len(d[k]))
     ids, codes = ([r[0] for r in d[k]] for k in ("students", "courses"))
+    validate_fees(d.get("vouchers", []), ids, d.get("queue", []))
     check(len(d["marks"]) == len(ids))
     check(
         all(
@@ -84,6 +88,8 @@ def validate(d):
 
 
 class Campus:
+    store = None
+
     def __init__(self):
         self.undo, self.redo = Stack(), Stack()
         self.recent = Positions()
@@ -97,18 +103,30 @@ class Campus:
         for r in d["history"]:
             self.history.append(r)
         self.tickets = Ring(d["tickets"])
+        self.vouchers = deepcopy(d.get("vouchers", []))
+        self.queue = list(d.get("queue", []))
         self.marks = deepcopy(d["marks"])
 
     def snapshot(self):
         return dict(
             students=[[s.code, s.name] for s in self.students],
             courses=[[c.code, c.name] for c in self.courses],
+            vouchers=deepcopy(self.vouchers),
+            queue=list(self.queue),
             marks=deepcopy(self.marks),
             history=list(self.history),
             tickets=list(self.tickets),
         )
 
+    def persist(self, d):
+        validate(d)
+        if len(json.dumps(d).encode()) > 2000000:
+            raise ValueError("Snapshot exceeds the 2 MB export limit.")
+        if self.store:
+            self.store.sync(d)
+
     def save(self, d):
+        self.persist(d)
         old = self.snapshot()
         self.load(d)
         self.undo.push(old)
@@ -117,5 +135,6 @@ class Campus:
     def restore(self, forward=False):
         source, target = (self.redo, self.undo) if forward else (self.undo, self.redo)
         if source:
+            self.persist(source.top())
             target.push(self.snapshot())
             self.load(source.pop())

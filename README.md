@@ -14,6 +14,14 @@ CampusFlow connects university workflows to the data structures that implement t
 
 In **Students**, type `06` to see Ali Mir, then clear the filter. In **Service desk**, compare FIFO with urgent service. In **Campus routes**, check why the three-edge walk from Gate to Engineering takes only seven minutes.
 
+## Fees & vouchers
+
+Open **Academics → Fees & vouchers**. Choose a student and semester. Adjust the semester charges, tuition scholarship percentage and due date. With Rs. 65,000 tuition, Rs. 5,000 other fees and 25% tuition relief, the balance is Rs. 53,750. Download the three-copy PDF. All amounts are whole PKR. Every document is fictional and cannot be used for payment.
+
+In **Ledger**, queue a partial or full payment and process the oldest request. Undo restores the previous snapshot. Check overdue balances by the Karachi calendar date. **Student profile** includes marks, registrations, payments and a printable result card. The scholarship percentage is entered manually. A student with a voucher cannot be deleted while the voucher exists.
+
+[Voucher view](screenshots/fees.png) · [Mobile](screenshots/fees-mobile.png) · [Ledger](screenshots/ledger.png) · [Student profile](screenshots/profile.png) · [Example voucher PDF](documentation/Example_voucher.pdf)
+
 ## Run locally
 
 From the repository root, use Python 3.11 and a fresh virtual environment.
@@ -51,6 +59,8 @@ The campus diagram fits its container and stays fixed on tap. Choose From and To
 | Location | Responsibility |
 |---|---|
 | app.py, components/, assets/, .streamlit/ | Streamlit navigation, forms, tables, responsive CSS and theme settings |
+| modules/fees.py, modules/finance.py, modules/printouts.py | Fee calculations, indexed ledger and PDF reports |
+| modules/cloud.py, supabase/migrations/ | Optional Supabase Auth, revision checks and database policies |
 | modules/state.py, data/sample.json | Validated session model, custom containers, import/export snapshots |
 | modules/ | Results, search, planning, tree comparison and interactive examples |
 | data_structures/ | Arrays, linked structures, priority queues, maps and trees |
@@ -66,14 +76,14 @@ The teaching implementations use basic Python containers for storage. Python's A
 1. Make sure the GitHub branch contains this project with `app.py`, `requirements.txt` and `data/sample.json` at the paths shown above.
 2. Sign in at [Streamlit Community Cloud](https://share.streamlit.io/) and connect the GitHub account with repository access.
 3. Create an app from the existing repository. Choose `syedmuhammadyousuf19-droid/CampusFlow`, the branch containing this implementation, and `app.py`.
-4. Under advanced settings choose Python 3.11. Leave secrets empty. Deploy and inspect the build log.
+4. Under advanced settings choose Python 3.11. Leave secrets empty for the session demo. For optional cloud storage follow [Supabase setup](documentation/STORAGE.md). Deploy and inspect the build log.
 5. Check the dashboard and route planner. Export JSON, open a new session and import the file. Share the generated app URL after these checks.
 
 ### Data lifetime and limits
 
-The initial sample is read from JSON. Each browser session gets its own copy. A reload, disconnect, cloud restart or redeploy can reset it. **Export JSON before leaving.** Import replaces the active records after validation. It can be undone within that session. The file contains students, courses, current registrations, pending tickets and marks. It excludes undo stacks, recent lookups, staff rotation, temporary graphs and demonstration inputs. Temporary merge files are deleted after use.
+In session mode, the initial sample is read from JSON. Each browser session gets its own copy. A reload, disconnect, cloud restart or redeploy can reset it. **Export JSON before leaving.** Import replaces the active records after validation. It can be undone within that session. The file contains students, courses, current registrations, pending tickets, marks, vouchers and queued payments. It excludes undo stacks, recent lookups, staff rotation, temporary graphs and demonstration inputs. Temporary merge files are deleted after use.
 
-This teaching application has no authentication, persistent database or multiuser synchronization. Do not upload personal data. Registration history tracks current entries in insertion order and withdrawal removes the entry. Marks may be entered independently of registration. JSON import is limited to 2 MB and 500 rows per collection. The prerequisite picker supports up to 50 courses. Timings vary with host load. Large trees may crowd the chart. Trace replay shows the first 350 events and selected locals. Some algorithms share a demonstration or are accessible through a dedicated page. The explorer does not expose every internal helper as an independent operation. Balancing events are textual and diagrams show the resulting structure.
+The default demo has no persistent database. Optional Supabase Auth and Postgres support a shared campus with admin and viewer permissions. No live database is provisioned by this repository. Do not upload personal data. Registration history tracks current entries in insertion order and withdrawal removes the entry. Marks may be entered independently of registration. JSON import is limited to 2 MB and 500 rows per collection. The prerequisite picker supports up to 50 courses. Timings vary with host load. Large trees may crowd the chart. Trace replay shows the first 350 events and selected locals. Some algorithms share a demonstration or are accessible through a dedicated page. The explorer does not expose every internal helper as an independent operation. Balancing events are textual and diagrams show the resulting structure.
 
 ## Verification and report images
 
