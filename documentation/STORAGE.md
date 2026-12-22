@@ -1,36 +1,19 @@
-# Optional Supabase storage
+# Classroom storage
 
-The public demo works without credentials. A fresh session starts from fictional JSON. To retain edits choose **Export session** before refreshing. Cloud sign-in opens a shared campus, so export before switching. A database cannot reconstruct a lost session.
+CampusFlow opens without a login. Everyone can add, edit and delete fictional records using the same workflow. The app validates a snapshot and saves it in local storage on the device under the app origin. Wait for **Saved in this browser** before leaving. The same browser profile usually restores the saved data after a reload. Opening another browser or device starts an independent campus. People sharing the same browser profile can see and change each other's data.
 
-## Set up a separate project
+- Under **Session tools**, use **Export session** for a JSON backup and **Import session** to transfer a snapshot. Import replaces the current campus after validation.
+- Use **Reset demo → Restore sample records** to start over. Undo and redo work in the current Streamlit session.
+- If a second tab changes the snapshot, export your work before refreshing. Avoid concurrent edits. Browser version checks are best effort.
+- Browser privacy settings, private windows, embedded browsers, clearing site data or changing the app origin can block or remove storage. The app warns if the write fails. A local save is not a permanent backup.
+- The limit is 2 MB per snapshot. Only use fictional data. No real money is accepted.
 
-1. Choose an authorized organization and check the free quota before creating a dedicated project. Do not reuse another application's database. Disable public signups in Auth. Create separate confirmed users for the administrator and teacher in the Supabase dashboard.
-2. Run [the migration](../supabase/migrations/202612220001_campus.sql) once in the SQL editor. It grants no anonymous access. Enable the Data API for the public schema if necessary.
-3. In the privileged SQL editor, assign each user one trusted role by substituting the corresponding Auth user ID below. Run once with admin and once with viewer. Verify the returned UUID. Never use user-editable metadata to assign permissions.
+## Separate database
 
-```sql
-update auth.users
-set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb)
-  || jsonb_build_object('campus_role', 'admin')
-where id = 'REPLACE_WITH_AUTH_USER_UUID'::uuid
-returning id;
-```
+A dedicated Supabase project was provisioned and seeded with fictional sample records. The public app does not connect to it. Its shared table denies anonymous access. The migration and Python adapter illustrate role-based policies and revision checks for a separate authenticated deployment. No credentials are required by the classroom app. There is no cross-device synchronization.
 
-4. Add the project URL and **publishable** key in Streamlit Community Cloud Settings → Secrets or the ignored local .streamlit/secrets.toml. Never supply a service-role key, secret key or database password.
+## Verification
 
-```toml
-[supabase]
-url = "https://PROJECT_REF.supabase.co"
-key = "sb_publishable_REPLACE_ME"
-```
+Run the Python suite with `python -m pytest -q`. To test the classroom workflow, add a student, wait for the saved indicator and reload. Open a second browser profile and delete a student. Reload both and compare counts. The first profile should retain its addition. Export a copy before clearing site data.
 
-5. Sign in as admin under Session tools. First login initializes the empty database with sample records. To migrate a demo snapshot, export it before sign-in and import it after signing in. Import replaces all shared records. Verify with a second session. A teacher signs in with a separate viewer account. They can inspect and export the shared fictional data. Writes are rejected both by the application and by row-level security.
-6. Test two sessions editing the same revision. The first update wins. The second must reload cloud data. Confirm a viewer cannot change marks or payments. Check anonymous access is denied before sharing. After role changes, sign out and back in to refresh the JWT.
-
-## Scope
-
-Every save, undo and redo submits a validated snapshot with its previous revision. A stale revision blocks the update. A network timeout can leave the outcome unknown. Reload before retrying. Other sessions must reload to see changes. Sign-out clears local session state. Maintain independent JSON backups. This single-row teaching model has a 2 MB snapshot limit, no real-time subscriptions and no production financial audit trail. Free projects may pause. The automated tests mock the Supabase API. A live database and its permissions still require verification.
-
-## Local policy check
-
-Run `npm install --prefix /tmp/cfpg --ignore-scripts @electric-sql/pglite`, copy `tests/storage.mjs` to that directory, and run `node /tmp/cfpg/storage.mjs` from the repository root. The test uses an in-memory PostgreSQL engine with simulated JWT claims. It checks anonymous denial, unassigned denial, viewer reads, admin writes and stale revisions. It does not connect to a real project.
+The optional SQL policy test in tests/storage.mjs uses an in-memory PostgreSQL engine with simulated JWT claims. Install @electric-sql/pglite in a temporary directory, copy that test into the directory and run it with Node from the repository root.

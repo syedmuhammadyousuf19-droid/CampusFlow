@@ -13,7 +13,7 @@ from pathlib import Path
 import streamlit as st
 import plotly.express as px
 from modules.state import Campus
-from modules.cloud import controls
+from components.autosave import sync
 from data_structures.sequences import Circle
 from algorithms.basics import growth, benchmark
 
@@ -31,6 +31,7 @@ if "staff" not in state:
     state.staff = Circle()
     for name in ["Aisha", "Kamran", "Nadia"]:
         state.staff.add(name)
+storage_status = sync()
 db = state.campus
 
 
@@ -84,7 +85,15 @@ with st.sidebar:
                 changed("Campus records imported.")
             except (ValueError, RecursionError) as e:
                 st.error(str(e))
-    controls(db)
+    with st.expander("Reset demo"):
+        st.caption(
+            "Replace this browser’s records with the fictional sample. Export first to keep a backup."
+        )
+        if st.button("Restore sample records"):
+            db.save(Campus().snapshot())
+            changed("Sample restored. Use Undo to reverse this change.")
+    st.caption(storage_status)
+    st.caption("Use Export session for backups or another device.")
 
 ids = [s.code for s in db.students]
 codes = [c.code for c in db.courses]
@@ -108,10 +117,8 @@ def cancel_confirmation():
 mobile_picker()
 st.html(f'<div class="cf-path">CampusFlow <span>/</span> {group}</div>')
 st.title(title)
-if db.store and db.store.role == "viewer":
-    st.info("Teacher view · saved records are read-only.")
-elif not db.store and page in (1, 2, 15):
-    st.caption("Session only · Use Export session before a reload.")
+if page in (0, 1, 2, 15):
+    st.caption(storage_status)
 highlight = state.pop("highlight", None)
 if "notice" in state:
     message = state.pop("notice")

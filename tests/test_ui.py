@@ -198,3 +198,29 @@ def test_fee_workflow():
     assert not app.exception
     app.button(key="nav0").click().run()
     assert not app.exception
+
+
+def test_reset_demo_undo():
+    app = show(1)
+    app.main.text_input[0].set_value("S88")
+    app.main.text_input[1].set_value("Test Student")
+    click(app, "Add student")
+    next(
+        b for b in app.sidebar.button if b.label == "Restore sample records"
+    ).click().run()
+    assert len(app.session_state.campus.students) == 6
+    next(b for b in app.sidebar.button if b.label == "Undo").click().run()
+    assert len(app.session_state.campus.students) == 7
+
+
+def test_browser_restore_validation():
+    from components.autosave import restore_browser
+
+    db, version = restore_browser(None)
+    assert version is None
+    d = db.snapshot()
+    d["students"][0][1] = "Example"
+    restored, version = restore_browser({"version": "v1", "records": d})
+    assert restored.snapshot() == d and version == "v1"
+    with pytest.raises(ValueError):
+        restore_browser({"version": "v2", "records": d | {"marks": []}})

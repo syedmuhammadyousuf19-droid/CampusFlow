@@ -2,7 +2,7 @@
 
 import time
 import requests
-import streamlit as st
+
 from modules.state import Campus
 
 
@@ -77,54 +77,3 @@ def connect(store):
         db.load(records)
     db.store = store
     return db
-
-
-def controls(db):
-    try:
-        config = st.secrets.get("supabase")
-    except FileNotFoundError:
-        config = None
-    if not config:
-        st.caption(
-            "Session only · Export before refreshing. Cloud storage is not connected."
-        )
-        return
-    if db.store:
-        st.caption(
-            "Cloud · "
-            + (
-                "Admin · automatic saves"
-                if db.store.role == "admin"
-                else "Teacher · read-only"
-            )
-        )
-        if st.button("Sign out"):
-            st.session_state.clear()
-            st.rerun()
-        if st.button("Reload cloud data"):
-            try:
-                st.session_state.campus = connect(db.store)
-                st.session_state.pop("confirm", None)
-                st.session_state.revision = st.session_state.get("revision", 0) + 1
-                st.rerun()
-            except ValueError as exc:
-                st.error(str(exc))
-        return
-    st.caption("Session only · Export before signing in or refreshing.")
-    with st.expander("Cloud sign-in"):
-        st.caption("Sign-in opens the shared campus. Export any demo changes first.")
-        with st.form("cloud_login", clear_on_submit=True):
-            email = st.text_input("Email")
-            password = st.text_input("Password", type="password")
-            if st.form_submit_button("Sign in"):
-                try:
-                    store = Store(config.get("url", ""), config.get("key", ""))
-                    store.authenticate(
-                        "password", dict(email=email.strip(), password=password)
-                    )
-                    campus = connect(store)
-                    st.session_state.clear()
-                    st.session_state.campus = campus
-                    st.rerun()
-                except ValueError as exc:
-                    st.error(str(exc))
