@@ -1,3 +1,4 @@
+from components.tables import records_table
 from components.displays import show_diagram
 from utils.tracing import trace as capture
 import inspect
@@ -421,7 +422,7 @@ def show():
         with st.expander("Result details", expanded=not allowed):
             st.write(result)
         if steps:
-            st.dataframe(
+            records_table(
                 [dict(operation=o, returned=str(v), state=snap) for o, v, snap in steps]
             )
         if isinstance(obj, (tr.Search, tr.BTree, tr.Tree, pq.Heap)):
@@ -505,4 +506,4 @@ def playback(rows, prefix, signature):
     row = rows[min(i, len(rows)) - 1]
     st.code(row["stack"] + "\n" + row["source"] + "\n" + row["variables"])
     with st.expander("All trace events"):
-        st.dataframe(rows)
+        records_table(rows)

@@ -1,3 +1,4 @@
+from components.tables import records_table
 import streamlit as st
 from algorithms.sorting import METHODS, run, select
 from algorithms.text import (
@@ -29,7 +30,7 @@ def merit(db, d, ids, codes, save, student_label, course_label):
         if st.button("Save mark", type="primary", disabled=value is None):
             d["marks"][i][j] = value
             save(f"Marks saved for {ids[i]} in {codes[j]}.")
-        st.dataframe(
+        records_table(
             [
                 dict(zip(["Student ID"] + codes, [sid] + row))
                 for sid, row in zip(ids, db.marks)
@@ -46,7 +47,7 @@ def merit(db, d, ids, codes, save, student_label, course_label):
         st.subheader("Merit list")
         method = st.selectbox("Rank by average", list(METHODS)[:7])
         order, _, _ = run(scores, method)
-        st.dataframe(
+        records_table(
             [
                 dict(rank=r + 1, student=ids[i], average=-v)
                 for r, (v, i) in enumerate(order)

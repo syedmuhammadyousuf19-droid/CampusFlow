@@ -1,3 +1,4 @@
+from components.tables import records_table
 from components.displays import show_diagram
 import streamlit as st
 import plotly.graph_objects as go
@@ -210,7 +211,7 @@ def memory(db):
     rows = list(cache(requests, size, policy))
     hits = sum(r["hit"] for r in rows)
     st.write(f"{hits} hits · {len(rows) - hits} misses")
-    st.dataframe(rows)
+    records_table(rows)
     st.subheader("Academic index · B-tree in RAM")
     tree = BTree(3, 6)
     for s in db.students:

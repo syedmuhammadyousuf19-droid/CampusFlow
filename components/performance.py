@@ -1,5 +1,8 @@
 """Keep measurement results readable on narrow screens without a fullscreen grid."""
 
+from components.tables import records_table
+
+
 from html import escape
 import streamlit as st
 from time import perf_counter_ns
@@ -9,7 +12,7 @@ from algorithms.sorting import METHODS, run
 def measurements(rows, labels, key):
     # Retain the interactive grid, including CSV export, for wide layouts.
     with st.container(key=f"{key}_grid"):
-        st.dataframe(rows, hide_index=True)
+        records_table(rows)
     title, *fields = labels
     cards = []
     for row in rows:

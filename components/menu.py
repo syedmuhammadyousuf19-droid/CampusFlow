@@ -41,6 +41,8 @@ def jump():
 
 def mobile_picker():
     with st.container(key="mobile_picker"):
+        if st.session_state.current == 5:
+            st.html('<span class="cf-pin-picker" hidden></span>')
         st.selectbox(
             "Go to page",
             list(PAGES),

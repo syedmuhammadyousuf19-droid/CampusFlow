@@ -1,3 +1,4 @@
+from components.tables import records_table
 from components.displays import show_diagram
 import streamlit as st
 from time import perf_counter_ns
@@ -63,14 +64,13 @@ def compare_trees(ids):
                 st.info("Empty tree. Insert a key to begin.")
             with st.expander(f"Balance events · {len(t.events)}"):
                 if t.events:
-                    st.dataframe(
+                    records_table(
                         [dict(action=a, key=str(k)) for a, k in t.events],
-                        hide_index=True,
                     )
                 else:
                     st.caption("No rotations or page repairs.")
     st.caption("Same keys and operations · single run including insertion and repairs")
-    st.dataframe(rows)
+    records_table(rows)
 
 
 def show(ids, codes):
@@ -83,9 +83,7 @@ def show(ids, codes):
     )
     show_diagram(diagram(root))
     with st.expander("Euler tour"):
-        st.dataframe(
-            [dict(event=e, node=n, depth=d) for e, n, d in root.tour()], hide_index=True
-        )
+        records_table([dict(event=e, node=n, depth=d) for e, n, d in root.tour()])
     calculator()
 
 

@@ -16,7 +16,7 @@ h3 {font-size:1.24rem!important}
 .brand {font-size:1.5rem;font-weight:750;letter-spacing:-.04em;color:white}
 .group {font-size:.69rem;color:#afc2ec;letter-spacing:.15em;text-transform:uppercase;font-weight:700;margin:1rem 0 .3rem .8rem}
 .stMain button {border-radius:10px;font-weight:600}
-[data-testid=stForm], [data-testid=stVerticalBlockBorderWrapper] {border-radius:18px;border:1px solid #929ed43b;background:#a6aff609;backdrop-filter:blur(12px)}
+[data-testid=stForm], [data-testid=stVerticalBlockBorderWrapper] {border-radius:18px;border:1px solid #929ed43b;background:#a6aff609}
 .stats {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:4px 0 12px}
 .stat {border:1px solid #9ba7dc44;background:linear-gradient(125deg,var(--tint),transparent);padding:20px;border-radius:18px;box-shadow:0 7px 24px #16295508}
 .stat b {display:block;font-size:2.1rem;line-height:1.3;margin-top:.55rem;letter-spacing:-.05em}
@@ -39,7 +39,7 @@ h1{font-size:1.85rem!important}
   .st-key-mobile_picker [data-testid=stSelectbox] [role=group] {border:1px solid #818cf880;background:#818cf813;min-height:46px}
   .stMain button {min-height:42px}
   .stMain input {font-size:16px}
-  .stMain table {display:block;max-width:100%;overflow-x:auto}
+  .stMain table:not(.cf-table table) {display:block;max-width:100%;overflow-x:auto}
 }
 [data-testid=stSidebar] [data-testid=stSidebarHeader] {padding: .6rem 1rem; min-height:3rem}
 [data-testid=stSidebar] [data-testid=stSidebarUserContent] {padding:0 1rem calc(6rem + env(safe-area-inset-bottom))}
@@ -81,7 +81,7 @@ h1{font-size:1.85rem!important}
 
 /* Keep the page selector available when scrolling through long results. */
 @media (max-width:768px) {
-  [data-testid=stLayoutWrapper]:has(> .st-key-mobile_picker) {
+  [data-testid=stLayoutWrapper]:has(> .st-key-mobile_picker .cf-pin-picker) {
     position:sticky;top:3.5rem;z-index:20;background:var(--st-background-color,var(--background-color,Canvas));
     padding-block:4px;box-shadow:0 5px 8px #1529570c;
   }
@@ -129,4 +129,40 @@ h1{font-size:1.85rem!important}
   @media (hover:hover) {
     .stat:hover {box-shadow:0 8px 24px #5367be22}
   }
+}
+
+/* Browser-rendered text avoids bitmap scaling in record lists. */
+.cf-table {
+  max-width:100%; overflow:auto; max-height:min(65vh,36rem);
+  border:1px solid #8798bf66; border-radius:14px;
+  background:var(--st-background-color,var(--background-color,Canvas));
+  color:var(--st-text-color,var(--text-color,CanvasText));
+}
+.cf-table:focus-visible {outline:2px solid #6565ed;outline-offset:2px}
+.stMain .cf-table table {
+  width:100%; display:table; border-spacing:0; border-collapse:separate;
+  margin:0; font-size:1rem; line-height:1.45; color:inherit;
+}
+.stMain .cf-table :is(td,th) {
+  padding:12px 15px; border:0; text-align:left; vertical-align:middle;
+  overflow-wrap:anywhere; min-width:5rem; max-width:32rem;
+  font-variant-numeric:tabular-nums; color:inherit;
+}
+.stMain .cf-table th {
+  position:sticky; top:0; z-index:1; white-space:nowrap; font-size:.9rem;
+  font-weight:650; background:var(--st-secondary-background-color,var(--secondary-background-color,Canvas));
+  box-shadow:inset 0 -1px #8798bf60;
+}
+.stMain .cf-table tr+tr td {border-top:1px solid #8798bf45}
+.cf-table tr.cf-fresh {background:#0bb38310}
+.cf-table .cf-new {
+  display:inline-flex; align-items:center; gap:6px; white-space:nowrap;
+  font-weight:650; font-size:.82rem; padding:3px 10px;
+  color:#07593c; background:#d6fae8; border-radius:99px;
+}
+.cf-new::before {content:""; width:7px; height:7px; background:#08845a; border-radius:50%}
+@media (hover:hover) {.cf-table tbody tr:hover {background:#7987ef13}}
+@container workspace (max-width:480px) {
+  .stMain .cf-table :is(td,th) {min-width:4rem;padding:11px 9px}
+  .stMain .cf-table td {font-size:16px}
 }

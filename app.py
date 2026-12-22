@@ -1,6 +1,6 @@
 from components.performance import measurements, compare
 from components.menu import sidebar, navigate, mobile_picker
-from components.displays import table
+from components.tables import table
 from data_structures.sequences import Ring
 from modules import explorer
 from modules import planning
@@ -257,8 +257,8 @@ elif page in (1, 2):
     st.subheader(f"All {k} · {len(keys)}")
     rows = d[k]
     if highlight in keys:
-        rows = [[r[0], r[1], "🟢 New" if r[0] == highlight else ""] for r in rows[::-1]]
-    table(rows, ["ID", "Name", "Status"])
+        rows = [[r[0], r[1], "New" if r[0] == highlight else ""] for r in rows[::-1]]
+    table(rows, ["ID", "Name", "Status"], highlight=highlight)
     if keys:
         with st.expander("View, edit or delete a " + noun, expanded="confirm" in state):
             index = Hash(probe=student)
