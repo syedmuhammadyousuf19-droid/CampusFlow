@@ -160,3 +160,25 @@ def test_graph_operations_stay_with_graph_mode():
     app.main.selectbox[-1].set_value("forest").run()
     click(app, "Forest")
     assert not app.error
+
+
+def test_registration_search():
+    app = show(3)
+    student = "registration_student"
+    course = "registration_course"
+    app.text_input(key=student).set_value("06").run()
+    app.text_input(key=course).set_value("data str").run()
+    assert any("Already registered" in m.value for m in app.info)
+    app.text_input(key=course).set_value("missing").run()
+    assert next(b for b in app.main.button if b.label == "Register").disabled
+    app.text_input(key=student).set_value("zara").run()
+    app.text_input(key=course).set_value("ma101").run()
+    click(app, "Register")
+    assert ["S01", "MA101"] in app.session_state.campus.snapshot()["history"]
+
+
+def test_scholarship_selection():
+    app = show(6)
+    app.main.number_input[0].set_value(4).run()
+    assert any("4 of 6 eligible" in h.value for h in app.subheader)
+    assert any("92.75%" in m.value for m in app.markdown)

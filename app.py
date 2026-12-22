@@ -305,13 +305,42 @@ elif page in (1, 2):
 elif page == 3:
     if not ids or not codes:
         st.info("Add a student and a course before registering.")
+
+    def find_record(kind, options, label):
+        query = (
+            st.text_input(
+                f"Search {kind}s",
+                type="search",
+                live=True,
+                autocomplete="off",
+                placeholder="Name or ID"
+                if kind == "student"
+                else "Title or course code",
+                key=f"registration_{kind}",
+                on_change=cancel_confirmation,
+            )
+            .strip()
+            .casefold()
+        )
+        matches = [code for code in options if query in label(code).casefold()]
+        if not matches:
+            st.info(f"No matching {kind}. Clear the search or try another term.")
+            return None
+        if len(matches) == 1:
+            st.text(label(matches[0]))
+            return matches[0]
+        return st.selectbox(
+            kind.title(),
+            matches,
+            index=None,
+            placeholder=f"Choose a {kind}",
+            format_func=label,
+            on_change=cancel_confirmation,
+        )
+
     row = [
-        st.selectbox(
-            "Student", ids, format_func=student_label, on_change=cancel_confirmation
-        ),
-        st.selectbox(
-            "Course", codes, format_func=course_label, on_change=cancel_confirmation
-        ),
+        find_record("student", ids, student_label),
+        find_record("course", codes, course_label),
     ]
     if row in d["history"]:
         st.info("Already registered for this course.")
@@ -321,7 +350,11 @@ elif page == 3:
     elif st.button("Register", disabled=None in row, type="primary"):
         d["history"].append(row)
         save(f"{row[0]} registered for {row[1]}.")
-    table(list(db.history), ["Student", "Course"])
+    st.subheader("Registration history")
+    table(
+        [(student_label(s), course_label(c)) for s, c in db.history],
+        ["Student", "Course"],
+    )
 elif page == 4:
     ticket = [
         st.selectbox("Student", ids, format_func=student_label),
@@ -351,8 +384,11 @@ elif page == 5:
     growth_chart()
 
 elif page == 6:
+    st.subheader("Academic merit scholarship")
     st.caption(
-        "Fictional awards by average of recorded marks. Earlier records break ties."
+        "This fictional award goes to students with the highest average marks. "
+        "Only recorded marks count. Students need at least one mark. "
+        "If averages tie, the earlier student record wins."
     )
     count = st.number_input("Available awards", 1, 500, 2)
     h = Heap(maximum=True)
@@ -362,6 +398,8 @@ elif page == 6:
             h.add((sum(scores) / len(scores), -i))
     if not h:
         st.info("Save a mark in Results & merit to see eligible students.")
+    else:
+        st.subheader(f"Selected students · {min(count, len(h))} of {len(h)} eligible")
     for rank in range(min(count, len(h))):
         score, i = h.pop()
         st.write(f"**{rank + 1}.** {db.students[-i].label()} · {score:.2f}%")
