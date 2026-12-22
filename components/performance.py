@@ -10,7 +10,7 @@ from algorithms.sorting import METHODS, run
 
 
 def measurements(rows, labels, key):
-    # Retain the interactive grid, including CSV export, for wide layouts.
+    # Wide layouts use a sortable table with CSV export.
     with st.container(key=f"{key}_grid"):
         records_table(rows)
     title, *fields = labels

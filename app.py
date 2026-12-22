@@ -96,7 +96,7 @@ def cancel_confirmation():
 
 
 mobile_picker()
-st.caption("CAMPUSFLOW   /   " + group.upper())
+st.html(f'<div class="cf-path">CampusFlow <span>/</span> {group}</div>')
 st.title(title)
 highlight = state.pop("highlight", None)
 if "notice" in state:
@@ -176,7 +176,7 @@ def chapter_summary(coverage):
 
 if page == 0:
     metrics = [
-        ("Students", "students", "#6563ed"),
+        ("Students", "students", "#5162cf"),
         ("Courses", "courses", "#0ba996"),
         ("Registrations", "history", "#4388ec"),
         ("Open requests", "tickets", "#ef9744"),
@@ -208,7 +208,7 @@ if page == 0:
                     x=codes,
                     y=[sum(r[1] == c for r in db.history) for c in codes],
                     labels={"x": "Course", "y": "Students"},
-                    color_discrete_sequence=["#6864ed"],
+                    color_discrete_sequence=["#087e80"],
                 )
                 st.plotly_chart(
                     fig.update_layout(
@@ -228,37 +228,39 @@ elif page in (1, 2):
     noun = "student" if student else "course"
     k = noun + "s"
     keys = ids if student else codes
-    with st.form(f"add-{k}-{revision}"):
-        st.subheader("Add a " + noun)
-        left, right = st.columns([1, 2])
-        code = left.text_input(
-            noun.title() + " ID",
-            placeholder="S07" if student else "SE204",
-            max_chars=100,
-        ).strip()
-        name = right.text_input(
-            "Full name" if student else "Course name", max_chars=100
-        ).strip()
-        if st.form_submit_button("Add " + noun, type="primary", icon=":material/add:"):
-            if not code or not name:
-                st.error("Enter both an ID and a name.")
-            elif code in keys:
-                st.error(
-                    f"{noun.title()} ID {code} already exists. Choose another ID or edit the existing record."
-                )
-            else:
-                d[k].append([code, name])
-                if student:
-                    d["marks"].append([None] * len(codes))
+    with st.expander("Add a " + noun, icon=":material/add_circle:", key="create_" + k):
+        with st.form(f"add-{k}-{revision}"):
+            left, right = st.columns([1, 2])
+            code = left.text_input(
+                noun.title() + " ID",
+                placeholder="S07" if student else "SE204",
+                max_chars=100,
+            ).strip()
+            name = right.text_input(
+                "Full name" if student else "Course name", max_chars=100
+            ).strip()
+            if st.form_submit_button(
+                "Add " + noun, type="primary", icon=":material/add:"
+            ):
+                if not code or not name:
+                    st.error("Enter both an ID and a name.")
+                elif code in keys:
+                    st.error(
+                        f"{noun.title()} ID {code} already exists. Choose another ID or edit the existing record."
+                    )
                 else:
-                    for row in d["marks"]:
-                        row.append(None)
-                save(f"{noun.title()} added successfully · {name} ({code})", code)
+                    d[k].append([code, name])
+                    if student:
+                        d["marks"].append([None] * len(codes))
+                    else:
+                        for row in d["marks"]:
+                            row.append(None)
+                    save(f"{noun.title()} added successfully · {name} ({code})", code)
     st.subheader(f"All {k} · {len(keys)}")
     rows = d[k]
     if highlight in keys:
         rows = [[r[0], r[1], "New" if r[0] == highlight else ""] for r in rows[::-1]]
-    table(rows, ["ID", "Name", "Status"], highlight=highlight)
+    table(rows, ["ID", "Name", "Status"], highlight=highlight, label=k)
     if keys:
         with st.expander("View, edit or delete a " + noun, expanded="confirm" in state):
             index = Hash(probe=student)

@@ -79,3 +79,68 @@
   prepare();
 })();
 </script>
+<script>
+(() => {
+  if (window.campusLists) return;
+  window.campusLists = true;
+
+  function filter(input) {
+    const list = input.closest(".cf-list");
+    const query = input.value.trim().toLowerCase();
+    const rows = list.querySelectorAll("tbody tr");
+    let matches = 0;
+    for (const row of rows) {
+      row.hidden = ![...row.cells].some(cell => cell.textContent.toLowerCase().includes(query));
+      if (!row.hidden) matches++;
+    }
+    list.querySelector(".cf-search button").hidden = !input.value;
+    list.querySelector(".cf-count").textContent = !query ? "" :
+      matches ? matches + " of " + rows.length + " shown" : "No matches. Try another search.";
+    list.querySelector(".cf-table").scrollTo(0, 0);
+  }
+
+  // Stable merge sort leaves equal entries in their previous order.
+  function mergeSort(rows, compare) {
+    if (rows.length < 2) return rows;
+    const mid = Math.floor(rows.length / 2);
+    const a = mergeSort(rows.slice(0, mid), compare);
+    const b = mergeSort(rows.slice(mid), compare);
+    const out = [];
+    let i = 0, j = 0;
+    while (i < a.length && j < b.length) {
+      out.push(compare(a[i], b[j]) <= 0 ? a[i++] : b[j++]);
+    }
+    return out.concat(a.slice(i), b.slice(j));
+  }
+
+  document.addEventListener("input", e => {
+    if (e.target.matches(".cf-search input")) filter(e.target);
+  });
+  document.addEventListener("click", e => {
+    if (e.target.closest(".cf-search button")) {
+      const input = e.target.closest(".cf-search").querySelector("input");
+      input.value = "";
+      filter(input);
+      input.focus();
+      return;
+    }
+    const header = e.target.closest(".cf-list th button")?.parentElement;
+    if (!header) return;
+    const table = header.closest("table");
+    const asc = header.getAttribute("aria-sort") !== "ascending";
+    table.querySelectorAll("th").forEach(th => th.setAttribute("aria-sort","none"));
+    header.setAttribute("aria-sort", asc ? "ascending" : "descending");
+    const body = table.tBodies[0];
+    const collator = new Intl.Collator(undefined, {numeric:true, sensitivity:"base"});
+    const rows = mergeSort([...body.rows], (a,b) => {
+      const x = a.cells[header.cellIndex], y = b.cells[header.cellIndex];
+      const delta = x.matches(".cf-number") && y.matches(".cf-number")
+        ? Number(x.textContent.replaceAll(",", "")) - Number(y.textContent.replaceAll(",", ""))
+        : collator.compare(x.textContent, y.textContent);
+      return asc ? delta : -delta;
+    });
+    body.replaceChildren(...rows);
+    table.parentElement.scrollTop = 0;
+  });
+})();
+</script>

@@ -1,4 +1,14 @@
 [theme]
-primaryColor = "#6565ed"
+primaryColor = "#087878"
+baseRadius = "0.75rem"
+[theme.light]
+backgroundColor = "#f6f9fc"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#162d42"
+[theme.dark]
+primaryColor = "#31bdb2"
+backgroundColor = "#0e1b29"
+secondaryBackgroundColor = "#192c40"
+textColor = "#e7f2fc"
 [browser]
 gatherUsageStats = false

@@ -115,8 +115,10 @@ def test_documents_empty_search():
 
 def test_performance_results():
     app = show(5)
-    assert len(app.dataframe[0].value) == 9
-    assert len(app.dataframe[1].value) == 3
+    grids = [
+        el.proto.body for el in app.get("html") if 'class="cf-table"' in el.proto.body
+    ]
+    assert [grid.count("<tr>") - 1 for grid in grids] == [9, 3]
     assert any(
         "measurements" in el.proto.body and "Bubble" in el.proto.body
         for el in app.get("html")
