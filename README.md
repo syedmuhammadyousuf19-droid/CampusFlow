@@ -6,7 +6,13 @@ Smart University Management System implementing Data Structures and Algorithms u
 
 CampusFlow connects university workflows to the data structures that implement them. The project demonstrates how to choose a representation, explain an invariant, compare asymptotic bounds and test an implementation against observable results. All demonstration records are fictional.
 
-![Dashboard showing registrations and the service queue](screenshots/dashboard.png)
+![Dashboard showing course enrollment and recent registrations](screenshots/dashboard.png)
+
+## Presentation and report
+
+[PowerPoint slides](documentation/CampusFlow_Presentation.pptx) · [PDF report](documentation/CampusFlow_Report.pdf) · [Editable Word report](documentation/CampusFlow_Report.docx) · [Live demo](https://campusflow-dsa.streamlit.app/)
+
+In **Students**, type `06` to see Ali Mir, then clear the filter. In **Service desk**, compare FIFO with urgent service. In **Campus routes**, check why the three-edge walk from Gate to Engineering takes only seven minutes.
 
 ## Run locally
 
